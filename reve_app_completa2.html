@@ -1,0 +1,1270 @@
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F5EAEA; display: flex; align-items: flex-start; justify-content: center; padding: 20px 0 40px; min-height: 100vh; font-family: sans-serif; }
+  .phone {
+    width: 360px; min-height: 720px; background: #FDF7F7;
+    border-radius: 36px; border: 1.5px solid #E8D5D5;
+    overflow: hidden; display: flex; flex-direction: column;
+    position: relative;
+  }
+  .screen { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+  .screen.active { display: flex; }
+  .statusbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px 4px; font-size: 11px; font-weight: 500; color: #9E6B7A; flex-shrink: 0; }
+
+  /* COMMONS */
+  .screen-header { padding: 14px 24px 6px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .back-btn { width: 32px; height: 32px; border-radius: 50%; background: #F5EAEA; border: 0.5px solid #E8D5D5; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; color: #9E6B7A; flex-shrink: 0; }
+  .screen-title { font-size: 20px; font-weight: 500; color: #2D1018; }
+  .screen-sub { font-size: 13px; color: #9E6B7A; margin: 2px 24px 14px; line-height: 1.5; flex-shrink: 0; }
+  .bottom-cta { padding: 12px 24px 20px; flex-shrink: 0; }
+  .btn-primary { width: 100%; padding: 14px; background: #2D1018; color: #FDF7F7; border: none; border-radius: 14px; font-size: 15px; font-weight: 500; cursor: pointer; }
+  .btn-secondary { width: 100%; padding: 12px; background: transparent; color: #2D1018; border: 0.5px solid #E8D5D5; border-radius: 14px; font-size: 14px; cursor: pointer; margin-top: 8px; }
+  .scroll-body { flex: 1; overflow-y: auto; }
+  .section-label { font-size: 12px; font-weight: 500; color: #9E6B7A; letter-spacing: 1px; text-transform: uppercase; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 7px 13px; border-radius: 20px; border: 0.5px solid #E8D5D5; font-size: 12px; cursor: pointer; background: #fff; color: #2D1018; }
+  .chip.selected { background: #2D1018; color: #FDF7F7; border-color: #2D1018; }
+  .field-label { font-size: 12px; font-weight: 500; color: #9E6B7A; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 5px; }
+  .field-input { padding: 11px 14px; border: 0.5px solid #E8D5D5; border-radius: 10px; font-size: 14px; background: #fff; color: #2D1018; outline: none; width: 100%; }
+  .field-input:focus { border-color: #C4788A; }
+  .progress-bar { height: 3px; background: #F5EAEA; border-radius: 2px; overflow: hidden; margin: 0 24px 4px; flex-shrink: 0; }
+  .progress-fill { height: 100%; background: #C4788A; border-radius: 2px; }
+  .step-lbl { font-size: 12px; color: #C4788A; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; margin: 0 24px 2px; flex-shrink: 0; }
+
+  /* LOADING */
+  .loading-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 32px; }
+  .loading-ring { width: 60px; height: 60px; border-radius: 50%; border: 3px solid #F2D9DE; border-top-color: #C4788A; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-steps { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+  .loading-step { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #9E6B7A; }
+  .sdot { width: 8px; height: 8px; border-radius: 50%; background: #E8D5D5; flex-shrink: 0; }
+  .sdot.done { background: #C4788A; }
+  .sdot.active { background: #C4788A; animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+
+  /* SPLASH */
+  .splash-bg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #2D1018; gap: 12px; padding: 40px 32px; }
+  .logo-mark { width: 64px; height: 64px; border-radius: 18px; background: #C4788A; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 500; color: #FDF7F7; }
+  .logo-wordmark { font-size: 30px; font-weight: 500; color: #FDF7F7; letter-spacing: 4px; }
+  .logo-wordmark .Ve { color: #C4788A; }
+  .logo-tag { font-size: 12px; color: #E8C5CC; letter-spacing: 0.5px; text-align: center; }
+  .logo-tag b { color: #FDF7F7; font-weight: 500; }
+  .splash-cta { margin-top: 32px; width: 100%; background: #C4788A; color: #FDF7F7; border: none; border-radius: 14px; padding: 16px; font-size: 15px; font-weight: 500; cursor: pointer; }
+  .splash-login { background: transparent; border: 1.5px solid #FDF7F7; color: #FDF7F7; border-radius: 14px; padding: 14px; font-size: 14px; width: 100%; cursor: pointer; margin-top: 10px; }
+
+  /* ONBOARDING */
+  .ob-body { flex: 1; overflow-y: auto; padding: 0 24px; display: flex; flex-direction: column; gap: 14px; }
+  .avatar-upload { width: 68px; height: 68px; border-radius: 50%; border: 1.5px dashed #C4788A; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; margin: 0 auto 8px; font-size: 10px; color: #C4788A; gap: 3px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt { padding: 13px 16px; border: 0.5px solid #E8D5D5; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px; background: #fff; }
+  .quiz-opt.selected { border-color: #C4788A; background: #FDF0F2; }
+  .quiz-opt .oi { font-size: 15px; width: 18px; text-align: center; color: #C4788A; }
+  .quiz-opt .ot { font-size: 13px; color: #2D1018; }
+  .tag { padding: 7px 13px; border-radius: 20px; border: 0.5px solid #E8D5D5; font-size: 12px; cursor: pointer; background: #fff; color: #2D1018; }
+  .tag.selected { background: #2D1018; color: #FDF7F7; border-color: #2D1018; }
+  .color-tag { padding: 7px 12px; border-radius: 20px; border: 0.5px solid #E8D5D5; font-size: 12px; cursor: pointer; background: #fff; color: #2D1018; display: flex; align-items: center; gap: 7px; }
+  .color-tag.selected { border-color: #C4788A; background: #FDF0F2; }
+  .cdot { width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0; }
+  .closet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cat-card { border: 0.5px solid #E8D5D5; border-radius: 14px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; background: #fff; text-align: center; }
+  .cat-card:hover { border-color: #C4788A; background: #FDF0F2; }
+
+  /* HOME */
+  .home-top { padding: 14px 20px 2px; flex-shrink: 0; }
+  .home-greeting { font-size: 20px; font-weight: 500; color: #2D1018; }
+  .home-date { font-size: 12px; color: #9E6B7A; margin-top: 2px; }
+  .home-sub { font-size: 13px; color: #9E6B7A; padding: 3px 20px 12px; flex-shrink: 0; }
+  .home-scroll { flex: 1; overflow-y: auto; padding: 0 20px 80px; }
+  .module-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .module-card { border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; min-height: 110px; justify-content: space-between; position: relative; overflow: hidden; }
+  .module-card.dark { background: #2D1018; }
+  .module-card.accent { background: #C4788A; }
+  .module-card.blush { background: #F2D9DE; border: 0.5px solid #E8C5CC; }
+  .module-card.nude { background: #F9EEF0; border: 0.5px solid #EDD8DC; }
+  .mod-iw { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .module-card.dark .mod-iw { background: rgba(196,120,138,0.25); }
+  .module-card.accent .mod-iw { background: rgba(253,247,247,0.25); }
+  .module-card.blush .mod-iw { background: #E8C5CC; }
+  .module-card.nude .mod-iw { background: #EDD8DC; }
+  .mt { font-size: 13px; font-weight: 500; }
+  .ms { font-size: 11px; }
+  .module-card.dark .mt { color: #FDF7F7; } .module-card.accent .mt { color: #FDF7F7; } .module-card.blush .mt,.module-card.nude .mt { color: #2D1018; }
+  .module-card.dark .ms { color: #9E6B7A; } .module-card.accent .ms { color: rgba(253,247,247,0.75); } .module-card.blush .ms,.module-card.nude .ms { color: #9E6B7A; }
+  .mod-arr { position: absolute; bottom: 12px; right: 12px; font-size: 11px; opacity: 0.4; }
+  .module-card.dark .mod-arr,.module-card.accent .mod-arr { color: #FDF7F7; }
+  .module-card.blush .mod-arr,.module-card.nude .mod-arr { color: #2D1018; }
+  .tab-bar { display: flex; border-top: 0.5px solid #E8D5D5; padding: 8px 0 18px; background: #FDF7F7; flex-shrink: 0; }
+  .tbi { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-size: 10px; color: #9E6B7A; }
+  .tbi.active { color: #C4788A; }
+  .tbi-icon { font-size: 18px; }
+  .tbi-dot { width: 4px; height: 4px; border-radius: 50%; background: #C4788A; margin: 1px auto 0; }
+
+  /* UPLOAD ZONE */
+  .upload-zone { border: 1.5px dashed #E8C5CC; border-radius: 18px; background: #FDF0F2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: pointer; padding: 24px 16px; }
+  .upload-zone.done { border-style: solid; border-color: #C4788A; background: #F9EEF0; }
+  .cam-row { display: flex; gap: 8px; }
+  .cam-btn { flex: 1; padding: 10px; border-radius: 10px; border: 0.5px solid #E8D5D5; background: #fff; font-size: 12px; color: #2D1018; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .cam-btn:hover { border-color: #C4788A; background: #FDF0F2; }
+  .done-badge { background: #C4788A; color: #FDF7F7; font-size: 10px; padding: 3px 9px; border-radius: 8px; font-weight: 500; }
+
+  /* LOOK SWIPE */
+  .swipe-header { padding: 12px 24px 2px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .swipe-counter { font-size: 12px; color: #9E6B7A; background: #F5EAEA; padding: 4px 10px; border-radius: 10px; }
+  .swipe-hint { font-size: 11px; color: #C4788A; text-align: center; padding: 3px 0 6px; flex-shrink: 0; }
+  .swipe-area { flex: 1; padding: 0 20px; display: flex; flex-direction: column; overflow: hidden; }
+  .look-card { width: 100%; background: #fff; border-radius: 20px; border: 0.5px solid #E8D5D5; overflow: hidden; transition: transform 0.32s ease, opacity 0.32s ease; }
+  .look-day-bar { background: #2D1018; padding: 9px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .outfit-display { height: 150px; display: flex; align-items: center; justify-content: center; position: relative; }
+  .outfit-mannequin { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .o-top { font-size: 26px; width: 68px; height: 56px; border-radius: 11px; display: flex; align-items: center; justify-content: center; }
+  .o-bot { font-size: 22px; width: 60px; height: 48px; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+  .o-sho { font-size: 18px; width: 52px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; }
+  .o-acc { position: absolute; top: 8px; right: 12px; font-size: 16px; background: rgba(255,255,255,0.85); width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .look-tag { font-size: 11px; padding: 3px 8px; border-radius: 8px; background: #F5EAEA; color: #9E6B7A; }
+  .p-row { display: flex; align-items: center; gap: 8px; padding: 5px 9px; border-radius: 9px; background: #FDF7F7; border: 0.5px solid #E8D5D5; }
+  .card-btns { display: flex; border-top: 0.5px solid #E8D5D5; }
+  .card-btn { flex: 1; padding: 10px 0; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-size: 20px; }
+  .card-btn:active { background: #F5EAEA; }
+  .card-btn + .card-btn { border-left: 0.5px solid #E8D5D5; }
+  .card-btn span { font-size: 10px; font-weight: 500; }
+  .card-nope span,.card-like span { color: #C4788A; }
+  .card-change span { color: #9E6B7A; }
+
+  /* RESULT CARDS */
+  .res-card { background: #fff; border: 0.5px solid #E8D5D5; border-radius: 14px; padding: 13px; }
+  .prenda-row { display: flex; align-items: center; gap: 10px; padding: 8px 11px; border-radius: 11px; background: #FDF7F7; border: 0.5px solid #E8D5D5; }
+  .check-box { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid #E8D5D5; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; font-size: 10px; color: transparent; }
+  .check-box.checked { background: #C4788A; border-color: #C4788A; color: #fff; }
+  .pack-row { display: flex; align-items: center; gap: 10px; padding: 8px 11px; border-radius: 11px; background: #fff; border: 0.5px solid #E8D5D5; }
+  .pack-row.reminder { background: #FDF0F2; border-color: #E8C5CC; }
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .stat-card { background: #fff; border: 0.5px solid #E8D5D5; border-radius: 12px; padding: 10px; text-align: center; }
+  .stat-num { font-size: 19px; font-weight: 500; color: #2D1018; }
+  .stat-label { font-size: 10px; color: #9E6B7A; margin-top: 2px; }
+
+  /* SEMÁFORO */
+  .sem-header { padding: 16px; display: flex; align-items: center; gap: 14px; border-radius: 16px 16px 0 0; }
+  .sem-header.verde { background: #1A3A2A; }
+  .sem-header.amarillo { background: #3A2E0A; }
+  .sem-header.rojo { background: #3A1018; }
+  .sem-lights { display: flex; flex-direction: column; gap: 5px; }
+  .sml { width: 14px; height: 14px; border-radius: 50%; }
+  .sml.on-v { background: #4ADE80; } .sml.on-a { background: #FACC15; } .sml.on-r { background: #F87171; } .sml.off { background: rgba(255,255,255,0.15); }
+  .sem-verd { font-size: 18px; font-weight: 500; }
+  .sem-header.verde .sem-verd { color: #4ADE80; } .sem-header.amarillo .sem-verd { color: #FACC15; } .sem-header.rojo .sem-verd { color: #F87171; }
+  .sem-sub2 { font-size: 11px; margin-top: 2px; }
+  .sem-header.verde .sem-sub2 { color: rgba(74,222,128,0.7); } .sem-header.amarillo .sem-sub2 { color: rgba(250,204,21,0.7); } .sem-header.rojo .sem-sub2 { color: rgba(248,113,113,0.7); }
+
+  /* MARKETPLACE */
+  .sug-card { background: #fff; border: 0.5px solid #E8D5D5; border-radius: 14px; overflow: hidden; display: flex; }
+  .sug-img { width: 86px; height: 86px; background: #F9EEF0; display: flex; align-items: center; justify-content: center; font-size: 38px; flex-shrink: 0; }
+  .sug-btn { flex: 1; padding: 6px; border-radius: 8px; border: none; font-size: 11px; font-weight: 500; cursor: pointer; }
+  .sug-btn.vender { background: #2D1018; color: #FDF7F7; }
+  .sug-btn.skip { background: #F5EAEA; color: #9E6B7A; }
+  .vitrina-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vitrina-card { border-radius: 14px; overflow: hidden; border: 0.5px solid #E8D5D5; background: #fff; }
+  .vitrina-img { height: 100px; background: #F9EEF0; display: flex; align-items: center; justify-content: center; font-size: 40px; position: relative; }
+  .vstatus { position: absolute; top: 7px; right: 7px; font-size: 9px; padding: 2px 7px; border-radius: 6px; font-weight: 500; }
+  .st-a { background: #2D1018; color: #FDF7F7; }
+  .st-v { background: #C4788A; color: #FDF7F7; }
+  .tabs-row { display: flex; border-bottom: 0.5px solid #E8D5D5; margin: 0 20px; flex-shrink: 0; }
+  .tbt { flex: 1; padding: 9px 0; text-align: center; font-size: 13px; color: #9E6B7A; cursor: pointer; border-bottom: 2px solid transparent; }
+  .tbt.active { color: #C4788A; border-bottom-color: #C4788A; font-weight: 500; }
+
+  /* SUCCESS */
+  .success-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px 24px; text-align: center; }
+  .success-circle { width: 76px; height: 76px; border-radius: 50%; background: #F2D9DE; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+
+  /* ASESOR */
+  .badge-card { border-radius: 14px; padding: 13px; border: 0.5px solid #E8D5D5; }
+  .badge-card.morfo { background: #FDF0F2; }
+  .badge-card.colr { background: #F9EEF0; }
+  .paleta-row { display: flex; gap: 5px; margin-top: 7px; }
+  .paleta-dot { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.5); }
+  .consejo-card { background: #fff; border: 0.5px solid #E8D5D5; border-radius: 13px; padding: 13px; display: flex; gap: 11px; }
+  .prenda-fav { border-radius: 13px; padding: 11px; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; border: 0.5px solid #E8D5D5; }
+  .prenda-fav.fav { background: #FDF0F2; border-color: #E8C5CC; }
+  .prenda-fav.ev { background: #F5EAEA; opacity: 0.75; }
+  .fav-badge { font-size: 9px; padding: 2px 7px; border-radius: 6px; background: #C4788A; color: #FDF7F7; font-weight: 500; }
+  .ev-badge { font-size: 9px; padding: 2px 7px; border-radius: 6px; background: #F5EAEA; color: #9E6B7A; font-weight: 500; }
+  .crit-bar { height: 4px; border-radius: 2px; background: #F5EAEA; overflow: hidden; margin: 3px 0; }
+  .crit-fill { height: 100%; border-radius: 2px; }
+  .fv { background: #4ADE80; } .fa { background: #FACC15; } .fr { background: #F87171; }
+
+  /* INSPIRACION */
+  .side-card { border-radius: 14px; overflow: hidden; border: 0.5px solid #E8D5D5; }
+  .side-lbl { padding: 7px 11px; font-size: 10px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; }
+  .side-card.inspo .side-lbl { background: #2D1018; color: #F2D9DE; }
+  .side-card.tuv .side-lbl { background: #C4788A; color: #FDF7F7; }
+  .side-img { height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .side-card.inspo .side-img { background: #F0E8EC; }
+  .side-card.tuv .side-img { background: #F9EEF0; }
+</style>
+
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+
+  <!-- ═══════════ SPLASH ═══════════ -->
+  <div class="screen active" id="s-splash">
+    <div class="splash-bg">
+      <div class="logo-mark">Re<span style="color:#F2D9DE">Ve</span></div>
+      <div class="logo-wordmark">Re<span class="Ve">Ve</span></div>
+      <div class="logo-tag"><b>RE Ve</b>stir lo que ya tienes</div>
+      <button class="splash-cta" onclick="go('s-ob1')">Crear cuenta</button>
+      <button class="splash-login" onclick="go('s-home')">Ya tengo cuenta</button>
+    </div>
+  </div>
+
+  <!-- ═══ ONBOARDING 1: CUENTA ═══ -->
+  <div class="screen" id="s-ob1">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-splash')">←</div><div class="screen-title">Crea tu cuenta</div><div style="width:32px"></div></div>
+    <div class="step-lbl">Paso 1 de 3</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div>
+    <div class="screen-sub">Empecemos con lo básico</div>
+    <div class="ob-body">
+      <div class="avatar-upload"><span style="font-size:20px">+</span><span>foto</span></div>
+      <div><div class="field-label">NOMBRE</div><input class="field-input" type="text" placeholder="¿Cómo te llamas?" /></div>
+      <div><div class="field-label">EMAIL</div><input class="field-input" type="email" placeholder="tu@email.com" /></div>
+      <div><div class="field-label">CONTRASEÑA</div><input class="field-input" type="password" placeholder="Mínimo 8 caracteres" /></div>
+    </div>
+    <div class="bottom-cta"><button class="btn-primary" onclick="go('s-ob2')">Continuar</button></div>
+  </div>
+
+  <!-- ═══ ONBOARDING 2: ESTILO ═══ -->
+  <div class="screen" id="s-ob2">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-ob1')">←</div><div class="screen-title">Tu estilo</div><div style="width:32px"></div></div>
+    <div class="step-lbl">Paso 2 de 3 · Estilo personal</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:66%"></div></div>
+    <div class="screen-sub">¿Cómo describes tu estilo?</div>
+    <div class="ob-body">
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="selOpt(this)"><span class="oi">○</span><span class="ot">Minimalista — menos es más</span></div>
+        <div class="quiz-opt" onclick="selOpt(this)"><span class="oi">○</span><span class="ot">Clásico — atemporal y elegante</span></div>
+        <div class="quiz-opt" onclick="selOpt(this)"><span class="oi">○</span><span class="ot">Urbano — casual con actitud</span></div>
+        <div class="quiz-opt" onclick="selOpt(this)"><span class="oi">○</span><span class="ot">Bohemio — libre y romántico</span></div>
+        <div class="quiz-opt" onclick="selOpt(this)"><span class="oi">○</span><span class="ot">Trendy — siempre a la moda</span></div>
+      </div>
+      <div class="section-label">¿Para qué ocasiones?</div>
+      <div class="chip-row">
+        <div class="tag" onclick="this.classList.toggle('selected')">💼 Trabajo</div>
+        <div class="tag" onclick="this.classList.toggle('selected')">☕ Casual</div>
+        <div class="tag" onclick="this.classList.toggle('selected')">🌙 Noche</div>
+        <div class="tag" onclick="this.classList.toggle('selected')">✈️ Viaje</div>
+        <div class="tag" onclick="this.classList.toggle('selected')">🎉 Fiesta</div>
+      </div>
+      <div class="section-label">Paleta de colores</div>
+      <div class="chip-row">
+        <div class="color-tag" onclick="this.classList.toggle('selected')"><span class="cdot" style="background:#1A1210"></span>Neutros</div>
+        <div class="color-tag" onclick="this.classList.toggle('selected')"><span class="cdot" style="background:#C4788A"></span>Rosas</div>
+        <div class="color-tag" onclick="this.classList.toggle('selected')"><span class="cdot" style="background:#C8A97E"></span>Tierra</div>
+        <div class="color-tag" onclick="this.classList.toggle('selected')"><span class="cdot" style="background:#378ADD"></span>Azules</div>
+        <div class="color-tag" onclick="this.classList.toggle('selected')"><span class="cdot" style="background:#1D9E75"></span>Verdes</div>
+      </div>
+    </div>
+    <div class="bottom-cta"><button class="btn-primary" onclick="go('s-ob3')">Siguiente</button></div>
+  </div>
+
+  <!-- ═══ ONBOARDING 3: CLOSET ═══ -->
+  <div class="screen" id="s-ob3">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-ob2')">←</div><div class="screen-title">Arma tu closet</div><div style="width:32px"></div></div>
+    <div class="step-lbl">Paso 3 de 3 · Tu closet</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:99%"></div></div>
+    <div class="screen-sub">Toca una categoría para subir tus prendas</div>
+    <div class="ob-body">
+      <div class="closet-grid">
+        <div class="cat-card"><span style="font-size:24px">👕</span><span style="font-size:13px;font-weight:500;color:#2D1018">Tops</span><span style="font-size:10px;color:#9E6B7A">Blusas, camisetas</span><span style="font-size:11px;color:#C4788A">+ agregar</span></div>
+        <div class="cat-card"><span style="font-size:24px">👖</span><span style="font-size:13px;font-weight:500;color:#2D1018">Bottoms</span><span style="font-size:10px;color:#9E6B7A">Pantalones, faldas, shorts</span><span style="font-size:11px;color:#C4788A">+ agregar</span></div>
+        <div class="cat-card"><span style="font-size:24px">👗</span><span style="font-size:13px;font-weight:500;color:#2D1018">Vestidos</span><span style="font-size:10px;color:#9E6B7A">Vestidos y enterizos</span><span style="font-size:11px;color:#C4788A">+ agregar</span></div>
+        <div class="cat-card"><span style="font-size:24px">🧥</span><span style="font-size:13px;font-weight:500;color:#2D1018">Abrigos</span><span style="font-size:10px;color:#9E6B7A">Chaquetas, sacos</span><span style="font-size:11px;color:#C4788A">+ agregar</span></div>
+        <div class="cat-card"><span style="font-size:24px">👠</span><span style="font-size:13px;font-weight:500;color:#2D1018">Zapatos</span><span style="font-size:10px;color:#9E6B7A">Tacones, planos, zapatillas</span><span style="font-size:11px;color:#C4788A">+ agregar</span></div>
+        <div class="cat-card"><span style="font-size:24px">👜</span><span style="font-size:13px;font-weight:500;color:#2D1018">Accesorios</span><span style="font-size:10px;color:#9E6B7A">Bolsos, joyería</span><span style="font-size:11px;color:#C4788A">+ agregar</span></div>
+      </div>
+    </div>
+    <div class="bottom-cta"><button class="btn-primary" onclick="go('s-ob-ok')">Listo, ir a ReVe</button></div>
+  </div>
+
+  <!-- ═══ ONBOARDING SUCCESS ═══ -->
+  <div class="screen" id="s-ob-ok">
+    <div class="statusbar" style="background:#2D1018;color:#7A4555"></div>
+    <div class="success-body" style="background:#2D1018;flex:1">
+      <div class="success-circle">✦</div>
+      <div style="font-size:21px;font-weight:500;color:#FDF7F7">¡Tu closet está listo!</div>
+      <div style="font-size:13px;color:#9E6B7A;line-height:1.6;max-width:230px">Ahora ReVe puede sugerirte looks, armar tu maleta y mucho más.</div>
+      <button class="btn-primary" style="background:#C4788A;color:#FDF7F7;margin-top:16px;width:100%" onclick="go('s-home')">Explorar ReVe</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ HOME ═══════════ -->
+  <div class="screen" id="s-home">
+    <div class="statusbar"></div>
+    <div class="home-top"><div class="home-greeting">Hola, Sofía ✦</div><div class="home-date">Martes, 14 de abril</div></div>
+    <div class="home-sub">¿Qué hacemos hoy con tu closet?</div>
+    <div class="home-scroll">
+      <div class="module-grid">
+        <div class="module-card dark" onclick="go('s-look-cfg')"><div class="mod-iw">✦</div><div><div class="mt">Armar look</div><div class="ms">Para hoy</div></div><span class="mod-arr">↗</span></div>
+        <div class="module-card accent" onclick="go('s-inspo')"><div class="mod-iw">◈</div><div><div class="mt">Inspiración</div><div class="ms">Sube un look</div></div><span class="mod-arr">↗</span></div>
+        <div class="module-card blush" onclick="go('s-maleta-cfg')"><div class="mod-iw">◻</div><div><div class="mt">Maleta</div><div class="ms">Arma tu viaje</div></div><span class="mod-arr">↗</span></div>
+        <div class="module-card nude" onclick="go('s-asesor')"><div class="mod-iw">◇</div><div><div class="mt">Mi estilo</div><div class="ms">Morfología y color</div></div><span class="mod-arr">↗</span></div>
+      </div>
+      <div class="section-label" style="margin:18px 0 10px">Más funciones</div>
+      <div class="module-grid">
+        <div class="module-card blush" onclick="go('s-shopper')"><div class="mod-iw">◑</div><div><div class="mt">Personal shopper</div><div class="ms">¿Esta prenda va?</div></div><span class="mod-arr">↗</span></div>
+        <div class="module-card nude" onclick="go('s-market')"><div class="mod-iw">◈</div><div><div class="mt">Market place</div><div class="ms">Vende lo que no usas</div></div><span class="mod-arr">↗</span></div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <div class="tbi active" onclick="go('s-home')"><div class="tbi-icon">⌂</div><span>Inicio</span><div class="tbi-dot"></div></div>
+      <div class="tbi" onclick="go('s-tab-closet')"><div class="tbi-icon">▣</div><span>Closet</span></div>
+      <div class="tbi" onclick="go('s-tab-looks')"><div class="tbi-icon">✦</div><span>Looks</span></div>
+      <div class="tbi" onclick="go('s-tab-perfil')"><div class="tbi-icon">◎</div><span>Perfil</span></div>
+    </div>
+  </div>
+
+  <!-- ══════ TAB: CLOSET ══════ -->
+  <div class="screen" id="s-tab-closet">
+    <div class="statusbar"></div>
+    <div style="padding:14px 20px 8px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
+      <div style="font-size:20px;font-weight:500;color:#2D1018">Mi closet</div>
+      <div style="font-size:13px;color:#C4788A;font-weight:500;cursor:pointer">+ Agregar</div>
+    </div>
+    <div style="padding:0 20px 8px;flex-shrink:0">
+      <input class="field-input" type="text" placeholder="🔍  Buscar prenda..." style="margin-bottom:10px" />
+      <div class="chip-row">
+        <div class="chip selected" onclick="solo(this)">Todo</div>
+        <div class="chip" onclick="solo(this)">👕 Tops</div>
+        <div class="chip" onclick="solo(this)">👖 Bottoms</div>
+        <div class="chip" onclick="solo(this)">👗 Vestidos</div>
+        <div class="chip" onclick="solo(this)">🧥 Abrigos</div>
+        <div class="chip" onclick="solo(this)">👠 Zapatos</div>
+        <div class="chip" onclick="solo(this)">👜 Accesorios</div>
+      </div>
+    </div>
+    <div style="padding:6px 20px 4px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
+      <div class="section-label">24 prendas</div>
+      <div style="font-size:11px;color:#9E6B7A;cursor:pointer">Ordenar ↓</div>
+    </div>
+    <div class="scroll-body" style="padding:0 20px 20px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px">
+        <div style="border-radius:12px;overflow:hidden;border:0.5px solid #E8D5D5;cursor:pointer">
+          <div style="height:90px;background:#F2D9DE;display:flex;align-items:center;justify-content:center;font-size:36px">👚</div>
+          <div style="padding:6px 8px;background:#fff"><div style="font-size:11px;font-weight:500;color:#2D1018">Blusa blanca lino</div><div style="font-size:10px;color:#9E6B7A">3 usos</div></div>
+        </div>
+        <div style="border-radius:12px;overflow:hidden;border:0.5px solid #E8D5D5;cursor:pointer">
+          <div style="height:90px;background:#EDD8DC;display:flex;align-items:center;justify-content:center;font-size:36px">👖</div>
+          <div style="padding:6px 8px;background:#fff"><div style="font-size:11px;font-weight:500;color:#2D1018">Mom jeans azul</div><div style="font-size:10px;color:#9E6B7A">12 usos</div></div>
+        </div>
+        <div style="border-radius:12px;overflow:hidden;border:0.5px solid #E8D5D5;cursor:pointer">
+          <div style="height:90px;background:#F9EEF0;display:flex;align-items:center;justify-content:center;font-size:36px">👗</div>
+          <div style="padding:6px 8px;background:#fff"><div style="font-size:11px;font-weight:500;color:#2D1018">Falda midi beige</div><div style="font-size:10px;color:#C4788A">¡Sin estrenar!</div></div>
+        </div>
+        <div style="border-radius:12px;overflow:hidden;border:0.5px solid #E8D5D5;cursor:pointer">
+          <div style="height:90px;background:#F5EAEA;display:flex;align-items:center;justify-content:center;font-size:36px">🧥</div>
+          <div style="padding:6px 8px;background:#fff"><div style="font-size:11px;font-weight:500;color:#2D1018">Blazer camel</div><div style="font-size:10px;color:#9E6B7A">2 usos</div></div>
+        </div>
+        <div style="border-radius:12px;overflow:hidden;border:0.5px solid #E8D5D5;cursor:pointer">
+          <div style="height:90px;background:#F2D9DE;display:flex;align-items:center;justify-content:center;font-size:36px">👠</div>
+          <div style="padding:6px 8px;background:#fff"><div style="font-size:11px;font-weight:500;color:#2D1018">Tacones nude</div><div style="font-size:10px;color:#9E6B7A">9 usos</div></div>
+        </div>
+        <div style="border-radius:12px;overflow:hidden;border:0.5px solid #E8D5D5;cursor:pointer">
+          <div style="height:90px;background:#EDD8DC;display:flex;align-items:center;justify-content:center;font-size:36px">👜</div>
+          <div style="padding:6px 8px;background:#fff"><div style="font-size:11px;font-weight:500;color:#2D1018">Bolso beige mini</div><div style="font-size:10px;color:#9E6B7A">5 usos</div></div>
+        </div>
+        <div style="border-radius:12px;overflow:hidden;border:0.5px solid #E8D5D5;cursor:pointer">
+          <div style="height:90px;background:#F9EEF0;display:flex;align-items:center;justify-content:center;font-size:36px">👟</div>
+          <div style="padding:6px 8px;background:#fff"><div style="font-size:11px;font-weight:500;color:#2D1018">Sneakers blancas</div><div style="font-size:10px;color:#9E6B7A">27 usos</div></div>
+        </div>
+        <div style="border-radius:12px;overflow:hidden;border:0.5px solid #E8D5D5;cursor:pointer">
+          <div style="height:90px;background:#F5EAEA;display:flex;align-items:center;justify-content:center;font-size:36px">👕</div>
+          <div style="padding:6px 8px;background:#fff"><div style="font-size:11px;font-weight:500;color:#2D1018">Camiseta rosa palo</div><div style="font-size:10px;color:#9E6B7A">15 usos</div></div>
+        </div>
+        <div style="border-radius:12px;overflow:hidden;border:0.5px solid #E8D5D5;cursor:pointer">
+          <div style="height:90px;background:#F2D9DE;display:flex;align-items:center;justify-content:center;font-size:36px">🩳</div>
+          <div style="padding:6px 8px;background:#fff"><div style="font-size:11px;font-weight:500;color:#2D1018">Shorts beige</div><div style="font-size:10px;color:#9E6B7A">8 usos</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <div class="tbi" onclick="go('s-home')"><div class="tbi-icon">⌂</div><span>Inicio</span></div>
+      <div class="tbi active"><div class="tbi-icon">▣</div><span>Closet</span><div class="tbi-dot"></div></div>
+      <div class="tbi" onclick="go('s-tab-looks')"><div class="tbi-icon">✦</div><span>Looks</span></div>
+      <div class="tbi" onclick="go('s-tab-perfil')"><div class="tbi-icon">◎</div><span>Perfil</span></div>
+    </div>
+  </div>
+
+  <!-- ══════ TAB: LOOKS ══════ -->
+  <div class="screen" id="s-tab-looks">
+    <div class="statusbar"></div>
+    <div style="padding:14px 20px 8px;flex-shrink:0">
+      <div style="font-size:20px;font-weight:500;color:#2D1018">Mis looks</div>
+      <div style="font-size:13px;color:#9E6B7A;margin-top:2px">Guardados y usados</div>
+    </div>
+    <div class="tabs-row" style="margin:0 20px;flex-shrink:0">
+      <div class="tbt active" onclick="swTab(this,'lk-guardados')">Guardados</div>
+      <div class="tbt" onclick="swTab(this,'lk-historial')">Historial</div>
+    </div>
+    <div class="scroll-body" style="padding:0 20px 20px">
+
+      <!-- GUARDADOS -->
+      <div id="lk-guardados" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+        <div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:16px;overflow:hidden">
+          <div style="height:120px;background:#F9EEF0;display:flex;align-items:center;justify-content:center;gap:8px;position:relative">
+            <span style="font-size:32px">🧥</span><span style="font-size:28px">👖</span><span style="font-size:24px">👟</span>
+            <div style="position:absolute;top:10px;left:10px;background:#2D1018;color:#FDF7F7;font-size:10px;padding:3px 9px;border-radius:8px;font-weight:500">Casual</div>
+            <div style="position:absolute;top:10px;right:10px;font-size:16px;cursor:pointer">❤️</div>
+          </div>
+          <div style="padding:11px 14px;display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-size:13px;font-weight:500;color:#2D1018">Look Turismo Chic</div><div style="font-size:11px;color:#9E6B7A;margin-top:2px">Guardado el 12 abril · Usado 2 veces</div></div>
+            <button style="background:#F2D9DE;border:none;border-radius:10px;padding:7px 11px;font-size:11px;color:#C4788A;font-weight:500;cursor:pointer" onclick="go('s-look-cfg')">Usar hoy</button>
+          </div>
+        </div>
+        <div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:16px;overflow:hidden">
+          <div style="height:120px;background:#F5EAEA;display:flex;align-items:center;justify-content:center;gap:8px;position:relative">
+            <span style="font-size:32px">👔</span><span style="font-size:28px">👗</span><span style="font-size:24px">👠</span>
+            <div style="position:absolute;top:10px;left:10px;background:#C4788A;color:#FDF7F7;font-size:10px;padding:3px 9px;border-radius:8px;font-weight:500">Elegante</div>
+            <div style="position:absolute;top:10px;right:10px;font-size:16px;cursor:pointer">❤️</div>
+          </div>
+          <div style="padding:11px 14px;display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-size:13px;font-weight:500;color:#2D1018">Look Office Chic</div><div style="font-size:11px;color:#9E6B7A;margin-top:2px">Guardado el 8 abril · Usado 1 vez</div></div>
+            <button style="background:#F2D9DE;border:none;border-radius:10px;padding:7px 11px;font-size:11px;color:#C4788A;font-weight:500;cursor:pointer" onclick="go('s-look-cfg')">Usar hoy</button>
+          </div>
+        </div>
+        <div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:16px;overflow:hidden">
+          <div style="height:120px;background:#FDF0F2;display:flex;align-items:center;justify-content:center;gap:8px;position:relative">
+            <span style="font-size:32px">👕</span><span style="font-size:28px">🩳</span><span style="font-size:24px">🥿</span>
+            <div style="position:absolute;top:10px;left:10px;background:#2D1018;color:#FDF7F7;font-size:10px;padding:3px 9px;border-radius:8px;font-weight:500">Casual</div>
+            <div style="position:absolute;top:10px;right:10px;font-size:16px;cursor:pointer">🤍</div>
+          </div>
+          <div style="padding:11px 14px;display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-size:13px;font-weight:500;color:#2D1018">Look Weekend Vibes</div><div style="font-size:11px;color:#9E6B7A;margin-top:2px">Guardado el 5 abril · Sin usar aún</div></div>
+            <button style="background:#F2D9DE;border:none;border-radius:10px;padding:7px 11px;font-size:11px;color:#C4788A;font-weight:500;cursor:pointer" onclick="go('s-look-cfg')">Usar hoy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORIAL -->
+      <div id="lk-historial" style="display:none;flex-direction:column;gap:8px;margin-top:12px">
+        <div class="section-label">Esta semana</div>
+        <div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:13px;padding:11px 13px;display:flex;gap:12px;align-items:center">
+          <div style="width:52px;height:52px;background:#F9EEF0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">🧥</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#2D1018">Look Turismo Chic</div><div style="font-size:11px;color:#9E6B7A;margin-top:2px">Lunes 14 abril · Casual</div></div>
+          <div style="font-size:18px">☀️</div>
+        </div>
+        <div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:13px;padding:11px 13px;display:flex;gap:12px;align-items:center">
+          <div style="width:52px;height:52px;background:#F5EAEA;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">👔</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#2D1018">Look Office Chic</div><div style="font-size:11px;color:#9E6B7A;margin-top:2px">Martes 15 abril · Trabajo</div></div>
+          <div style="font-size:18px">🌤</div>
+        </div>
+        <div class="section-label" style="margin-top:8px">Semana pasada</div>
+        <div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:13px;padding:11px 13px;display:flex;gap:12px;align-items:center">
+          <div style="width:52px;height:52px;background:#F2D9DE;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">👗</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#2D1018">Look Night Out</div><div style="font-size:11px;color:#9E6B7A;margin-top:2px">Sábado 9 abril · Noche</div></div>
+          <div style="font-size:18px">🌙</div>
+        </div>
+        <div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:13px;padding:11px 13px;display:flex;gap:12px;align-items:center">
+          <div style="width:52px;height:52px;background:#EDD8DC;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">👕</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#2D1018">Look Weekend Vibes</div><div style="font-size:11px;color:#9E6B7A;margin-top:2px">Domingo 8 abril · Casual</div></div>
+          <div style="font-size:18px">☀️</div>
+        </div>
+        <div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:13px;padding:11px 13px;display:flex;gap:12px;align-items:center">
+          <div style="width:52px;height:52px;background:#F9EEF0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">🧥</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#2D1018">Look Turismo Chic</div><div style="font-size:11px;color:#9E6B7A;margin-top:2px">Jueves 6 abril · Casual</div></div>
+          <div style="font-size:18px">🌧</div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <div class="tbi" onclick="go('s-home')"><div class="tbi-icon">⌂</div><span>Inicio</span></div>
+      <div class="tbi" onclick="go('s-tab-closet')"><div class="tbi-icon">▣</div><span>Closet</span></div>
+      <div class="tbi active"><div class="tbi-icon">✦</div><span>Looks</span><div class="tbi-dot"></div></div>
+      <div class="tbi" onclick="go('s-tab-perfil')"><div class="tbi-icon">◎</div><span>Perfil</span></div>
+    </div>
+  </div>
+
+  <!-- ══════ TAB: PERFIL ══════ -->
+  <div class="screen" id="s-tab-perfil">
+    <div class="statusbar"></div>
+    <div class="scroll-body" style="padding:0 20px 20px;display:flex;flex-direction:column;gap:14px">
+      <!-- header perfil -->
+      <div style="display:flex;align-items:center;gap:14px;padding-top:12px">
+        <div style="width:64px;height:64px;border-radius:50%;background:#C4788A;display:flex;align-items:center;justify-content:center;font-size:28px;color:#FDF7F7;flex-shrink:0">S</div>
+        <div style="flex:1">
+          <div style="font-size:18px;font-weight:500;color:#2D1018">Sofía Martínez</div>
+          <div style="font-size:12px;color:#9E6B7A;margin-top:2px">Reloj de arena · Otoño cálido</div>
+          <div style="font-size:11px;color:#C4788A;margin-top:3px;cursor:pointer">Editar perfil →</div>
+        </div>
+      </div>
+
+      <!-- estadísticas closet -->
+      <div class="section-label">Estadísticas de tu closet</div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num">24</div><div class="stat-label">Prendas</div></div>
+        <div class="stat-card"><div class="stat-num">8</div><div class="stat-label">Looks</div></div>
+        <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Sin usar</div></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num">14</div><div class="stat-label">Looks usados</div></div>
+        <div class="stat-card"><div class="stat-num">$43k</div><div class="stat-label">Vendido</div></div>
+        <div class="stat-card"><div class="stat-num">2</div><div class="stat-label">Vendidas</div></div>
+      </div>
+
+      <!-- prenda más usada -->
+      <div style="background:#2D1018;border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center">
+        <div style="width:50px;height:50px;background:#C4788A;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">👟</div>
+        <div>
+          <div style="font-size:11px;color:#9E6B7A;text-transform:uppercase;letter-spacing:0.5px">Tu prenda favorita</div>
+          <div style="font-size:15px;font-weight:500;color:#FDF7F7;margin-top:3px">Sneakers blancas</div>
+          <div style="font-size:11px;color:#C4788A;margin-top:2px">Usadas 27 veces 🏆</div>
+        </div>
+      </div>
+
+      <!-- prendas por categoría -->
+      <div class="section-label">Prendas por categoría</div>
+      <div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:16px;width:22px">👕</span>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-size:12px;font-weight:500;color:#2D1018">Tops</div>
+              <div style="font-size:12px;font-weight:500;color:#2D1018">8 prendas</div>
+            </div>
+            <div style="height:4px;background:#F5EAEA;border-radius:2px;margin-top:5px;overflow:hidden"><div style="width:80%;height:100%;background:#C4788A;border-radius:2px"></div></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:16px;width:22px">👖</span>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-size:12px;font-weight:500;color:#2D1018">Bottoms</div>
+              <div style="font-size:12px;font-weight:500;color:#2D1018">5 prendas</div>
+            </div>
+            <div style="height:4px;background:#F5EAEA;border-radius:2px;margin-top:5px;overflow:hidden"><div style="width:50%;height:100%;background:#C4788A;border-radius:2px"></div></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:16px;width:22px">👗</span>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-size:12px;font-weight:500;color:#2D1018">Vestidos</div>
+              <div style="font-size:12px;font-weight:500;color:#2D1018">3 prendas</div>
+            </div>
+            <div style="height:4px;background:#F5EAEA;border-radius:2px;margin-top:5px;overflow:hidden"><div style="width:30%;height:100%;background:#C4788A;border-radius:2px"></div></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:16px;width:22px">🧥</span>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-size:12px;font-weight:500;color:#2D1018">Abrigos</div>
+              <div style="font-size:12px;font-weight:500;color:#2D1018">2 prendas</div>
+            </div>
+            <div style="height:4px;background:#F5EAEA;border-radius:2px;margin-top:5px;overflow:hidden"><div style="width:20%;height:100%;background:#C4788A;border-radius:2px"></div></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:16px;width:22px">👠</span>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-size:12px;font-weight:500;color:#2D1018">Zapatos</div>
+              <div style="font-size:12px;font-weight:500;color:#2D1018">4 prendas</div>
+            </div>
+            <div style="height:4px;background:#F5EAEA;border-radius:2px;margin-top:5px;overflow:hidden"><div style="width:40%;height:100%;background:#C4788A;border-radius:2px"></div></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:16px;width:22px">👜</span>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-size:12px;font-weight:500;color:#2D1018">Accesorios</div>
+              <div style="font-size:12px;font-weight:500;color:#2D1018">2 prendas</div>
+            </div>
+            <div style="height:4px;background:#F5EAEA;border-radius:2px;margin-top:5px;overflow:hidden"><div style="width:20%;height:100%;background:#C4788A;border-radius:2px"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- perfil de estilo -->
+      <div class="section-label">Tu perfil de estilo</div>
+      <div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:13px;font-weight:500;color:#2D1018">Morfología</div>
+          <div style="font-size:12px;color:#C4788A;font-weight:500">Reloj de arena ⌛</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:13px;font-weight:500;color:#2D1018">Colorimetría</div>
+          <div style="font-size:12px;color:#C4788A;font-weight:500">Otoño cálido 🍂</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:13px;font-weight:500;color:#2D1018">Estilo personal</div>
+          <div style="font-size:12px;color:#C4788A;font-weight:500">Minimalista</div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:500;color:#2D1018;margin-bottom:5px">Tu paleta</div>
+          <div style="display:flex;gap:5px">
+            <div style="width:24px;height:24px;border-radius:50%;background:#C8784A;border:1.5px solid rgba(255,255,255,0.5)"></div>
+            <div style="width:24px;height:24px;border-radius:50%;background:#8B4513;border:1.5px solid rgba(255,255,255,0.5)"></div>
+            <div style="width:24px;height:24px;border-radius:50%;background:#D4A96A;border:1.5px solid rgba(255,255,255,0.5)"></div>
+            <div style="width:24px;height:24px;border-radius:50%;background:#6B3A2A;border:1.5px solid rgba(255,255,255,0.5)"></div>
+            <div style="width:24px;height:24px;border-radius:50%;background:#E8C5A0;border:1.5px solid rgba(255,255,255,0.5)"></div>
+          </div>
+        </div>
+        <button class="btn-secondary" style="margin-top:2px" onclick="go('s-asesor')">Actualizar mi análisis →</button>
+      </div>
+
+      <button class="btn-primary" onclick="go('s-home')">Volver al inicio</button>
+    </div>
+    <div class="tab-bar">
+      <div class="tbi" onclick="go('s-home')"><div class="tbi-icon">⌂</div><span>Inicio</span></div>
+      <div class="tbi" onclick="go('s-tab-closet')"><div class="tbi-icon">▣</div><span>Closet</span></div>
+      <div class="tbi" onclick="go('s-tab-looks')"><div class="tbi-icon">✦</div><span>Looks</span></div>
+      <div class="tbi active"><div class="tbi-icon">◎</div><span>Perfil</span><div class="tbi-dot"></div></div>
+    </div>
+  </div>
+
+  <!-- ═══════ ARMAR LOOK ═══════ -->
+  <div class="screen" id="s-look-cfg">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-home')">←</div><div class="screen-title">Armar look</div><div style="width:32px"></div></div>
+    <div class="screen-sub">Cuéntanos el contexto y ReVe hace la magia</div>
+    <div class="scroll-body" style="padding:0 24px;display:flex;flex-direction:column;gap:16px">
+      <div><div class="field-label">Ocasión</div><div class="chip-row" style="margin-top:6px"><div class="chip" onclick="solo(this)">💼 Trabajo</div><div class="chip" onclick="solo(this)">☕ Casual</div><div class="chip" onclick="solo(this)">🌙 Noche</div><div class="chip" onclick="solo(this)">🌿 Brunch</div><div class="chip" onclick="solo(this)">✈️ Viaje</div><div class="chip" onclick="solo(this)">🎉 Fiesta</div></div></div>
+      <div><div class="field-label">Clima</div><div style="display:flex;gap:8px;margin-top:6px">
+        <div style="flex:1;padding:10px 6px;border-radius:12px;border:0.5px solid #E8D5D5;background:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:11px;color:#2D1018" onclick="selCard(this)"><span style="font-size:20px">🌞</span>Calor<span style="font-size:10px;color:#9E6B7A">25°+</span></div>
+        <div style="flex:1;padding:10px 6px;border-radius:12px;border:0.5px solid #E8D5D5;background:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:11px;color:#2D1018" onclick="selCard(this)"><span style="font-size:20px">🌤</span>Templado<span style="font-size:10px;color:#9E6B7A">16-24°</span></div>
+        <div style="flex:1;padding:10px 6px;border-radius:12px;border:0.5px solid #E8D5D5;background:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:11px;color:#2D1018" onclick="selCard(this)"><span style="font-size:20px">🌧</span>Frío<span style="font-size:10px;color:#9E6B7A">8-15°</span></div>
+        <div style="flex:1;padding:10px 6px;border-radius:12px;border:0.5px solid #E8D5D5;background:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:11px;color:#2D1018" onclick="selCard(this)"><span style="font-size:20px">❄️</span>Muy frío<span style="font-size:10px;color:#9E6B7A">–7°</span></div>
+      </div></div>
+      <div><div class="field-label">Vibe</div><div class="chip-row" style="margin-top:6px"><div class="chip" onclick="solo(this)">Minimalista</div><div class="chip" onclick="solo(this)">Elegante</div><div class="chip" onclick="solo(this)">Relajado</div><div class="chip" onclick="solo(this)">Trendy</div><div class="chip" onclick="solo(this)">Romántico</div></div></div>
+    </div>
+    <div class="bottom-cta"><button class="btn-primary" onclick="goLoad('s-look-swipe',['Detectando estilo y clima','Buscando en tu closet','Armando combinaciones','Preparando tus looks'])">Ver mis looks ✦</button></div>
+  </div>
+
+  <div class="screen" id="s-look-swipe">
+    <div class="swipe-header"><div class="back-btn" onclick="go('s-look-cfg')">←</div><div style="font-size:15px;font-weight:500;color:#2D1018">Tus looks</div><div class="swipe-counter" id="lk-cnt">1 de 4</div></div>
+    <div class="swipe-hint">elige con los botones al pie de la tarjeta</div>
+    <div class="swipe-area">
+      <div class="look-card" id="lk-card">
+        <div class="look-day-bar"><span style="font-size:12px;font-weight:500;color:#FDF7F7" id="lk-badge">Casual · Templado</span></div>
+        <div class="outfit-display" id="lk-bg">
+          <div class="outfit-mannequin"><div class="o-top" id="lk-top">👚</div><div class="o-bot" id="lk-bot">👖</div><div class="o-sho" id="lk-sho">👟</div></div>
+          <div class="o-acc" id="lk-acc">👜</div>
+        </div>
+        <div style="padding:8px 14px 2px"><div style="font-size:13px;font-weight:500;color:#2D1018" id="lk-name">Look Sunday Brunch</div></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;padding:3px 14px 0" id="lk-tags"></div>
+        <div style="padding:7px 14px;display:flex;flex-direction:column;gap:4px" id="lk-prendas"></div>
+        <div class="card-btns">
+          <button class="card-btn card-nope" onclick="lkSwipe('nope')">💔<span>No va</span></button>
+          <button class="card-btn card-change" onclick="lkSwipe('change')">🔄<span>Cambiar</span></button>
+          <button class="card-btn card-like" onclick="lkSwipe('like')">❤️<span>Me encanta</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="s-look-ok">
+    <div class="success-body">
+      <div class="success-circle">✦</div>
+      <div style="font-size:20px;font-weight:500;color:#2D1018" id="lk-ok-title">¡Excelente elección!</div>
+      <div style="font-size:13px;color:#9E6B7A;line-height:1.6;max-width:230px" id="lk-ok-sub">Vamos por un día espectacular ✦</div>
+      <button class="btn-primary" style="margin-top:8px;width:100%" onclick="go('s-look-cfg')">Armar otro look</button>
+      <button class="btn-secondary" onclick="go('s-home')">Volver al inicio</button>
+    </div>
+  </div>
+
+  <!-- ═══════ INSPIRACIÓN ═══════ -->
+  <div class="screen" id="s-inspo">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-home')">←</div><div class="screen-title">Inspiración</div><div style="width:32px"></div></div>
+    <div class="screen-sub">Sube un look que te inspire y ReVe lo replica con lo que ya tienes</div>
+    <div class="scroll-body" style="padding:0 24px;display:flex;flex-direction:column;gap:12px">
+      <div class="upload-zone" id="inspo-zone" onclick="inspoUpload()">
+        <div id="inspo-empty" style="display:flex;flex-direction:column;align-items:center;gap:10px"><span style="font-size:38px">🖼️</span><span style="font-size:14px;font-weight:500;color:#2D1018">Sube tu foto de inspiración</span><span style="font-size:11px;color:#9E6B7A;text-align:center">Toca para elegir desde tu galería</span></div>
+        <div id="inspo-done" style="display:none;flex-direction:column;align-items:center;gap:8px"><span style="font-size:56px">👗</span><span style="font-size:12px;color:#9E6B7A">Look de inspiración</span><span class="done-badge">Foto cargada ✓</span></div>
+      </div>
+      <div class="cam-row">
+        <button class="cam-btn" onclick="inspoUpload()">📷 Tomar foto</button>
+        <button class="cam-btn" onclick="inspoUpload()">🖼️ Galería</button>
+      </div>
+    </div>
+    <div class="bottom-cta"><button class="btn-primary" id="btn-inspo" style="opacity:0.4;pointer-events:none" onclick="goLoad('s-inspo-result',['Detectando estilo y paleta','Identificando prendas','Buscando en tu closet','Armando tu versión'])">Analizar look ✦</button></div>
+  </div>
+
+  <div class="screen" id="s-inspo-result">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-inspo')">←</div><div class="screen-title">Tu versión</div><div style="width:32px"></div></div>
+    <div class="scroll-body" style="padding:0 20px 20px;display:flex;flex-direction:column;gap:12px">
+      <div style="background:#F2D9DE;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:#9E6B7A">Coincidencia</span><span style="font-size:18px;font-weight:500;color:#C4788A">87%</span><span style="font-size:12px;color:#9E6B7A">— ¡Muy cercana al look!</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="side-card inspo"><div class="side-lbl">Inspiración</div><div class="side-img"><span style="font-size:26px">🧥</span><span style="font-size:22px">👖</span><span style="font-size:18px">👠</span><span style="font-size:10px;color:#9E6B7A;margin-top:3px">Look original</span></div></div>
+        <div class="side-card tuv"><div class="side-lbl">Tu versión</div><div class="side-img"><span style="font-size:26px">🧣</span><span style="font-size:22px">👖</span><span style="font-size:18px">👟</span><span style="font-size:10px;color:#9E6B7A;margin-top:3px">Con tu closet</span></div></div>
+      </div>
+      <div class="section-label">Prendas de tu closet</div>
+      <div class="prenda-row"><span style="font-size:16px">🧥</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Blazer camel oversize</div><div style="font-size:10px;color:#C4788A">Alta coincidencia · 2 usos</div></div><span style="font-size:10px;padding:3px 8px;border-radius:8px;background:#F2D9DE;color:#C4788A;font-weight:500">✓ Perfecto</span></div>
+      <div class="prenda-row"><span style="font-size:16px">👖</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Mom jeans azul oscuro</div><div style="font-size:10px;color:#C4788A">Alta coincidencia · 8 usos</div></div><span style="font-size:10px;padding:3px 8px;border-radius:8px;background:#F2D9DE;color:#C4788A;font-weight:500">✓ Perfecto</span></div>
+      <div class="prenda-row"><span style="font-size:16px">👟</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Sneakers blancas</div><div style="font-size:10px;color:#9E6B7A">Coincidencia media · 27 usos</div></div><span style="font-size:10px;padding:3px 8px;border-radius:8px;background:#F5EAEA;color:#9E6B7A;font-weight:500">~ Similar</span></div>
+      <div class="section-label">No encontrado</div>
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:11px;border:0.5px dashed #E8C5CC;background:#FDF7F7"><span style="font-size:16px">👜</span><span style="flex:1;font-size:12px;color:#9E6B7A">Bolso de cuero negro estructurado</span><span style="font-size:10px;padding:3px 8px;border-radius:8px;background:#F5EAEA;color:#9E6B7A">Falta</span></div>
+      <button class="btn-primary" onclick="go('s-home')">Guardar este look</button>
+      <button class="btn-secondary" onclick="go('s-inspo')">Nueva inspiración</button>
+    </div>
+  </div>
+
+  <!-- ═══════ MALETA ═══════ -->
+  <div class="screen" id="s-maleta-cfg">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-home')">←</div><div class="screen-title">Mi maleta</div><div style="width:32px"></div></div>
+    <div class="screen-sub">Cuéntanos tu viaje y ReVe arma tu maleta perfecta</div>
+    <div class="scroll-body" style="padding:0 24px;display:flex;flex-direction:column;gap:16px">
+      <div><div class="field-label">Destino</div><input class="field-input" style="margin-top:5px" type="text" placeholder="¿A dónde vas?" /></div>
+      <div><div class="field-label">Fechas</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px"><input class="field-input" type="date"><input class="field-input" type="date"></div></div>
+      <div><div class="field-label">Actividades</div><div class="chip-row" style="margin-top:6px"><div class="chip" onclick="this.classList.toggle('selected')">💼 Reuniones</div><div class="chip" onclick="this.classList.toggle('selected')">🍽️ Cenas</div><div class="chip" onclick="this.classList.toggle('selected')">🏖️ Playa</div><div class="chip" onclick="this.classList.toggle('selected')">🎭 Turismo</div><div class="chip" onclick="this.classList.toggle('selected')">🎉 Fiesta</div><div class="chip" onclick="this.classList.toggle('selected')">☕ Casual</div></div></div>
+      <div><div class="field-label">Tipo de maleta</div><div class="chip-row" style="margin-top:6px"><div class="chip" onclick="solo(this)">🎒 Carry-on</div><div class="chip" onclick="solo(this)">🧳 Grande</div><div class="chip" onclick="solo(this)">💼 Sin límite</div></div></div>
+    </div>
+    <div class="bottom-cta"><button class="btn-primary" onclick="goLoad('s-maleta-swipe',['Revisando clima en destino','Analizando actividades','Seleccionando prendas','Armando looks por día'])">Armar mi maleta ✦</button></div>
+  </div>
+
+  <div class="screen" id="s-maleta-swipe">
+    <div class="swipe-header"><div class="back-btn" onclick="go('s-maleta-cfg')">←</div><div style="font-size:15px;font-weight:500;color:#2D1018">Elige tus looks</div><div class="swipe-counter" id="ml-cnt">Día 1 de 3</div></div>
+    <div class="swipe-hint">❤️ aprueba · 🔄 cambia · 💔 descarta</div>
+    <div class="swipe-area">
+      <div class="look-card" id="ml-card">
+        <div class="look-day-bar"><span style="font-size:12px;font-weight:500;color:#FDF7F7" id="ml-day">Día 1 — Lunes 14</span><span style="font-size:11px;color:#9E6B7A" id="ml-act">Turismo + Cena</span></div>
+        <div class="outfit-display" id="ml-bg">
+          <div class="outfit-mannequin"><div class="o-top" id="ml-top">🧥</div><div class="o-bot" id="ml-bot">👖</div><div class="o-sho" id="ml-sho">👟</div></div>
+          <div class="o-acc" id="ml-acc">👜</div>
+        </div>
+        <div style="padding:8px 14px 2px"><div style="font-size:13px;font-weight:500;color:#2D1018" id="ml-name">Look Turismo Chic</div></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;padding:3px 14px 0" id="ml-tags"></div>
+        <div style="padding:7px 14px;display:flex;flex-direction:column;gap:4px" id="ml-prendas"></div>
+        <div class="card-btns">
+          <button class="card-btn card-nope" onclick="mlSwipe('nope')">💔<span>No va</span></button>
+          <button class="card-btn card-change" onclick="mlSwipe('change')">🔄<span>Cambiar</span></button>
+          <button class="card-btn card-like" onclick="mlSwipe('like')">❤️<span>Me encanta</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="s-maleta-list">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-maleta-swipe')">←</div><div class="screen-title">Lista de empaque</div><div style="width:32px"></div></div>
+    <div class="scroll-body" style="padding:0 20px 20px;display:flex;flex-direction:column;gap:12px">
+      <div style="background:#2D1018;border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:12px"><span style="font-size:26px">✈️</span><div><div style="font-size:14px;font-weight:500;color:#FDF7F7">Buenos Aires · 3 noches</div><div style="font-size:11px;color:#9E6B7A;margin-top:2px">🌤 Templado 18° · Turismo + Cenas</div></div></div>
+      <div class="stats-row"><div class="stat-card"><div class="stat-num">14</div><div class="stat-label">Prendas</div></div><div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Looks</div></div><div class="stat-card"><div class="stat-num">0</div><div class="stat-label">Por comprar</div></div></div>
+      <div class="section-label">👕 Tops</div>
+      <div class="pack-row"><div class="check-box" onclick="chk(this)">✓</div><span style="font-size:16px">🧥</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Blazer camel oversize</div><div style="font-size:10px;color:#9E6B7A">Día 1 · Turismo</div></div></div>
+      <div class="pack-row"><div class="check-box" onclick="chk(this)">✓</div><span style="font-size:16px">👔</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Blusa satinada nude</div><div style="font-size:10px;color:#9E6B7A">Día 2 · Reuniones</div></div></div>
+      <div class="pack-row"><div class="check-box" onclick="chk(this)">✓</div><span style="font-size:16px">👚</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Blusa blanca lino</div><div style="font-size:10px;color:#9E6B7A">Día 3 · Turismo libre</div></div></div>
+      <div class="section-label">👖 Bottoms</div>
+      <div class="pack-row"><div class="check-box" onclick="chk(this)">✓</div><span style="font-size:16px">👖</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Mom jeans azul oscuro</div><div style="font-size:10px;color:#9E6B7A">Día 1 y Día 2</div></div></div>
+      <div class="pack-row"><div class="check-box" onclick="chk(this)">✓</div><span style="font-size:16px">👗</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Falda midi beige</div><div style="font-size:10px;color:#9E6B7A">Día 2 · Cena elegante</div></div></div>
+      <div class="pack-row"><div class="check-box" onclick="chk(this)">✓</div><span style="font-size:16px">🩳</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Shorts beige</div><div style="font-size:10px;color:#9E6B7A">Día 3</div></div></div>
+      <div class="section-label">👠 Zapatos</div>
+      <div class="pack-row"><div class="check-box" onclick="chk(this)">✓</div><span style="font-size:16px">👟</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Sneakers blancas</div><div style="font-size:10px;color:#9E6B7A">Día 1</div></div></div>
+      <div class="pack-row"><div class="check-box" onclick="chk(this)">✓</div><span style="font-size:16px">👠</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Tacones nude</div><div style="font-size:10px;color:#9E6B7A">Día 1 noche + Día 2</div></div></div>
+      <div class="pack-row"><div class="check-box" onclick="chk(this)">✓</div><span style="font-size:16px">🥿</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Sandalias planas</div><div style="font-size:10px;color:#9E6B7A">Día 3</div></div></div>
+      <div class="section-label">🩲 Básicos · ¡No olvidar!</div>
+      <div class="pack-row reminder"><div class="check-box" onclick="chk(this)">✓</div><span style="font-size:16px">🩲</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Ropa interior</div><div style="font-size:10px;color:#C4788A">1 por día + 1 extra</div></div></div>
+      <div class="pack-row reminder"><div class="check-box" onclick="chk(this)">✓</div><span style="font-size:16px">🩱</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Bralette o brassiere</div><div style="font-size:10px;color:#C4788A">Colores neutros</div></div></div>
+      <div class="pack-row reminder"><div class="check-box" onclick="chk(this)">✓</div><span style="font-size:16px">🧦</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Calcetas / medias</div><div style="font-size:10px;color:#C4788A">Según look del día</div></div></div>
+      <div class="pack-row reminder"><div class="check-box" onclick="chk(this)">✓</div><span style="font-size:16px">🌙</span><div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Pijama</div><div style="font-size:10px;color:#C4788A">¡No te lo olvides!</div></div></div>
+      <button class="btn-primary" onclick="go('s-home')">Guardar maleta ✦</button>
+    </div>
+  </div>
+
+  <!-- ═══════ ASESOR ═══════ -->
+  <div class="screen" id="s-asesor">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-home')">←</div><div class="screen-title">Asesor de imagen</div><div style="width:32px"></div></div>
+    <div class="step-lbl">Paso 1 de 2 · Morfología</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+    <div class="screen-sub">Sube una foto de cuerpo completo</div>
+    <div class="scroll-body" style="padding:0 24px;display:flex;flex-direction:column;gap:12px">
+      <div class="upload-zone" id="as-zone1" onclick="asUpload1()">
+        <div id="as-e1" style="display:flex;flex-direction:column;align-items:center;gap:10px"><span style="font-size:38px">🧍</span><span style="font-size:13px;font-weight:500;color:#2D1018">Foto de cuerpo completo</span><span style="font-size:11px;color:#9E6B7A;text-align:center">De frente · Ropa ajustada</span></div>
+        <div id="as-d1" style="display:none;flex-direction:column;align-items:center;gap:8px"><span style="font-size:52px">🧍</span><span class="done-badge">✓ Lista</span></div>
+      </div>
+      <div class="cam-row"><button class="cam-btn" onclick="asUpload1()">📷 Foto</button><button class="cam-btn" onclick="asUpload1()">🖼️ Galería</button></div>
+    </div>
+    <div class="bottom-cta"><button class="btn-primary" id="btn-as1" style="opacity:0.4;pointer-events:none" onclick="go('s-asesor2')">Continuar →</button></div>
+  </div>
+
+  <div class="screen" id="s-asesor2">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-asesor')">←</div><div class="screen-title">Asesor de imagen</div><div style="width:32px"></div></div>
+    <div class="step-lbl">Paso 2 de 2 · Colorimetría</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    <div class="screen-sub">Foto de cara con luz natural, sin maquillaje si es posible</div>
+    <div class="scroll-body" style="padding:0 24px;display:flex;flex-direction:column;gap:12px">
+      <div class="upload-zone" id="as-zone2" onclick="asUpload2()">
+        <div id="as-e2" style="display:flex;flex-direction:column;align-items:center;gap:10px"><span style="font-size:38px">🫶</span><span style="font-size:13px;font-weight:500;color:#2D1018">Foto de tu cara</span><span style="font-size:11px;color:#9E6B7A;text-align:center">Luz natural · Sin filtros</span></div>
+        <div id="as-d2" style="display:none;flex-direction:column;align-items:center;gap:8px"><span style="font-size:52px">🫶</span><span class="done-badge">✓ Lista</span></div>
+      </div>
+      <div class="cam-row"><button class="cam-btn" onclick="asUpload2()">📷 Selfie</button><button class="cam-btn" onclick="asUpload2()">🖼️ Galería</button></div>
+    </div>
+    <div class="bottom-cta"><button class="btn-primary" id="btn-as2" style="opacity:0.4;pointer-events:none" onclick="goLoad('s-asesor-result',['Detectando morfología corporal','Analizando tono de piel','Identificando prendas favorecedoras','Preparando tus consejos'])">Analizar mi estilo ✦</button></div>
+  </div>
+
+  <div class="screen" id="s-asesor-result">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-home')">←</div><div class="screen-title">Tu perfil de estilo</div><div style="width:32px"></div></div>
+    <div class="scroll-body" style="padding:0 20px 20px;display:flex;flex-direction:column;gap:12px">
+      <div style="background:#2D1018;border-radius:18px;padding:16px;display:flex;gap:12px;align-items:center">
+        <div style="width:56px;height:56px;border-radius:50%;background:#C4788A;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">✦</div>
+        <div><div style="font-size:16px;font-weight:500;color:#FDF7F7">Sofía · Reloj de Arena</div><div style="font-size:11px;color:#9E6B7A;margin-top:2px">Colorimetría Otoño Cálido</div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px"><span style="font-size:10px;padding:2px 8px;border-radius:7px;background:rgba(196,120,138,0.25);color:#F2D9DE">Hombros = caderas</span><span style="font-size:10px;padding:2px 8px;border-radius:7px;background:rgba(196,120,138,0.25);color:#F2D9DE">Cintura marcada</span></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="badge-card morfo"><div style="font-size:22px;margin-bottom:5px">⌛</div><div style="font-size:11px;font-weight:500;color:#9E6B7A;text-transform:uppercase;letter-spacing:0.5px">Morfología</div><div style="font-size:14px;font-weight:500;color:#2D1018;margin-top:2px">Reloj de arena</div><div style="font-size:11px;color:#9E6B7A;margin-top:2px;line-height:1.4">Hombros y caderas equilibrados</div></div>
+        <div class="badge-card colr"><div style="font-size:22px;margin-bottom:5px">🍂</div><div style="font-size:11px;font-weight:500;color:#9E6B7A;text-transform:uppercase;letter-spacing:0.5px">Colorimetría</div><div style="font-size:14px;font-weight:500;color:#2D1018;margin-top:2px">Otoño cálido</div><div class="paleta-row"><div class="paleta-dot" style="background:#C8784A"></div><div class="paleta-dot" style="background:#8B4513"></div><div class="paleta-dot" style="background:#D4A96A"></div><div class="paleta-dot" style="background:#6B3A2A"></div><div class="paleta-dot" style="background:#E8C5A0"></div></div></div>
+      </div>
+      <div class="section-label">Consejos para ti</div>
+      <div class="consejo-card"><span style="font-size:18px;flex-shrink:0">✦</span><div><div style="font-size:13px;font-weight:500;color:#2D1018;margin-bottom:3px">Resalta tu cintura siempre</div><div style="font-size:12px;color:#9E6B7A;line-height:1.5">Usa cinturones, prendas entalladas o mete el top al pantalón para definir tu silueta.</div></div></div>
+      <div class="consejo-card"><span style="font-size:18px;flex-shrink:0">🍂</span><div><div style="font-size:13px;font-weight:500;color:#2D1018;margin-bottom:3px">Abraza los tonos cálidos</div><div style="font-size:12px;color:#9E6B7A;line-height:1.5">Camel, terracota, mostaza y verde oliva son tus aliados. Evita grises plateados o fucsias.</div></div></div>
+      <div class="section-label">Prendas que te favorecen</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="prenda-fav fav"><span style="font-size:26px">👗</span><span class="fav-badge">✓ Ideal</span><span style="font-size:12px;font-weight:500;color:#2D1018">Vestidos envolventes</span><span style="font-size:10px;color:#9E6B7A;line-height:1.3">Marcan cintura y curva natural</span></div>
+        <div class="prenda-fav fav"><span style="font-size:26px">👖</span><span class="fav-badge">✓ Ideal</span><span style="font-size:12px;font-weight:500;color:#2D1018">Pantalón tiro alto</span><span style="font-size:10px;color:#9E6B7A;line-height:1.3">Alarga y define la cintura</span></div>
+        <div class="prenda-fav ev"><span style="font-size:26px">🩱</span><span class="ev-badge">↓ Evitar</span><span style="font-size:12px;font-weight:500;color:#2D1018">Vestidos rectos</span><span style="font-size:10px;color:#9E6B7A;line-height:1.3">Ocultan la cintura</span></div>
+        <div class="prenda-fav ev"><span style="font-size:26px">🧣</span><span class="ev-badge">↓ Evitar</span><span style="font-size:12px;font-weight:500;color:#2D1018">Oversize sin cinturón</span><span style="font-size:10px;color:#9E6B7A;line-height:1.3">Pierde la proporción</span></div>
+      </div>
+      <button class="btn-primary" onclick="go('s-home')">Volver al inicio</button>
+    </div>
+  </div>
+
+  <!-- ═══════ PERSONAL SHOPPER ═══════ -->
+  <div class="screen" id="s-shopper">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-home')">←</div><div class="screen-title">Personal Shopper</div><div style="width:32px"></div></div>
+    <div class="screen-sub">Sube la foto de una prenda y ReVe te dice si es buena compra</div>
+    <div class="scroll-body" style="padding:0 24px;display:flex;flex-direction:column;gap:12px">
+      <div class="upload-zone" id="sh-zone" onclick="shUpload()">
+        <div id="sh-e" style="display:flex;flex-direction:column;align-items:center;gap:10px"><span style="font-size:38px">🛍️</span><span style="font-size:13px;font-weight:500;color:#2D1018">Foto de la prenda</span><span style="font-size:11px;color:#9E6B7A;text-align:center">En tienda, del sitio web o galería</span></div>
+        <div id="sh-d" style="display:none;flex-direction:column;align-items:center;gap:8px"><span style="font-size:52px">👗</span><span class="done-badge">✓ Lista</span></div>
+      </div>
+      <div class="cam-row"><button class="cam-btn" onclick="shUpload()">📷 En tienda</button><button class="cam-btn" onclick="shUpload()">🖼️ Galería</button></div>
+      <div><div class="field-label">¿Para qué ocasión?</div><div class="chip-row" style="margin-top:6px"><div class="chip" onclick="solo(this)">💼 Trabajo</div><div class="chip" onclick="solo(this)">☕ Casual</div><div class="chip" onclick="solo(this)">🌙 Noche</div><div class="chip" onclick="solo(this)">🎉 Evento</div></div></div>
+    </div>
+    <div class="bottom-cta"><button class="btn-primary" id="btn-sh" style="opacity:0.4;pointer-events:none" onclick="goLoad('s-shopper-result',['Identificando tipo y color','Comparando con tu morfología','Revisando tu colorimetría','Buscando combinaciones en tu closet'])">¿La compro? ✦</button></div>
+  </div>
+
+  <div class="screen" id="s-shopper-result">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-shopper')">←</div><div class="screen-title">¿La compro?</div><div style="width:32px"></div></div>
+    <div style="display:flex;gap:6px;padding:0 20px 8px;flex-shrink:0">
+      <div style="flex:1;padding:7px;border-radius:10px;border:0.5px solid #E8D5D5;background:#2D1018;color:#FDF7F7;font-size:11px;cursor:pointer;text-align:center;font-weight:500" id="sbv" onclick="shVerd('verde')">🟢 Ideal</div>
+      <div style="flex:1;padding:7px;border-radius:10px;border:0.5px solid #E8D5D5;background:#fff;color:#9E6B7A;font-size:11px;cursor:pointer;text-align:center" id="sba" onclick="shVerd('amarillo')">🟡 Aceptable</div>
+      <div style="flex:1;padding:7px;border-radius:10px;border:0.5px solid #E8D5D5;background:#fff;color:#9E6B7A;font-size:11px;cursor:pointer;text-align:center" id="sbr" onclick="shVerd('rojo')">🔴 Evitar</div>
+    </div>
+    <div class="scroll-body" style="padding:0 20px 20px;display:flex;flex-direction:column;gap:12px">
+      <div style="height:120px;background:#F9EEF0;border-radius:14px;border:0.5px solid #E8D5D5;display:flex;align-items:center;justify-content:center;font-size:60px;position:relative"><span id="sh-emoji">👗</span><div style="position:absolute;bottom:10px;left:12px;font-size:11px;font-weight:500;color:#2D1018;background:rgba(253,247,247,0.9);padding:3px 9px;border-radius:7px" id="sh-label">Vestido wrap terracota</div></div>
+      <div style="border-radius:16px;overflow:hidden;border:0.5px solid #E8D5D5">
+        <div class="sem-header verde" id="sh-hdr">
+          <div class="sem-lights"><div class="sml on-v" id="sl-v"></div><div class="sml off" id="sl-a"></div><div class="sml off" id="sl-r"></div></div>
+          <div><div class="sem-verd" id="sh-verd">¡Cómprala!</div><div class="sem-sub2" id="sh-sub">Esta prenda fue hecha para ti</div></div>
+        </div>
+        <div style="background:#fff;padding:13px;display:flex;flex-direction:column;gap:9px" id="sh-body"></div>
+      </div>
+      <div class="section-label">Evaluación detallada</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="sh-crit"></div>
+      <button class="btn-primary" onclick="go('s-shopper')">Consultar otra prenda</button>
+      <button class="btn-secondary" onclick="go('s-home')">Volver al inicio</button>
+    </div>
+  </div>
+
+  <!-- ═══════ MARKETPLACE ═══════ -->
+  <div class="screen" id="s-market">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-home')">←</div><div class="screen-title">Market Place</div><div style="font-size:13px;color:#C4788A;cursor:pointer;font-weight:500" onclick="go('s-vitrina')">Mi vitrina</div></div>
+    <div class="scroll-body" style="padding:0 20px 20px;display:flex;flex-direction:column;gap:12px">
+      <div style="background:#FDF0F2;border:0.5px solid #E8C5CC;border-radius:13px;padding:13px;display:flex;gap:11px"><span style="font-size:18px">✦</span><div><div style="font-size:13px;font-weight:500;color:#2D1018;margin-bottom:2px">ReVe encontró 3 prendas sin usar</div><div style="font-size:12px;color:#9E6B7A;line-height:1.4">No las has usado en más de 3 meses. ¿Las ponemos a la venta?</div></div></div>
+      <div class="stats-row"><div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Sugeridas</div></div><div class="stat-card"><div class="stat-num">$0</div><div class="stat-label">Ganado</div></div><div class="stat-card"><div class="stat-num">0</div><div class="stat-label">Vendidas</div></div></div>
+      <div class="section-label">Sugeridas para vender</div>
+      <div class="sug-card"><div class="sug-img">👗</div><div style="flex:1;padding:11px;display:flex;flex-direction:column;justify-content:space-between"><div><div style="font-size:13px;font-weight:500;color:#2D1018">Vestido floral midi</div><div style="font-size:11px;color:#9E6B7A">Talla M · Buen estado</div><div style="font-size:11px;color:#C4788A;font-weight:500;margin-top:3px">Sin usar hace 4 meses</div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px"><span style="font-size:13px;font-weight:500;color:#2D1018">$18.000</span><div style="display:flex;gap:5px"><button class="sug-btn skip" onclick="this.closest('.sug-card').style.opacity='0.4'">Omitir</button><button class="sug-btn vender" onclick="go('s-publicar')">Vender</button></div></div></div></div>
+      <div class="sug-card"><div class="sug-img">🧥</div><div style="flex:1;padding:11px;display:flex;flex-direction:column;justify-content:space-between"><div><div style="font-size:13px;font-weight:500;color:#2D1018">Blazer azul marino</div><div style="font-size:11px;color:#9E6B7A">Talla S · Como nuevo</div><div style="font-size:11px;color:#C4788A;font-weight:500;margin-top:3px">Sin usar hace 5 meses</div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px"><span style="font-size:13px;font-weight:500;color:#2D1018">$25.000</span><div style="display:flex;gap:5px"><button class="sug-btn skip" onclick="this.closest('.sug-card').style.opacity='0.4'">Omitir</button><button class="sug-btn vender" onclick="go('s-publicar')">Vender</button></div></div></div></div>
+      <div class="sug-card"><div class="sug-img">👠</div><div style="flex:1;padding:11px;display:flex;flex-direction:column;justify-content:space-between"><div><div style="font-size:13px;font-weight:500;color:#2D1018">Tacones negros</div><div style="font-size:11px;color:#9E6B7A">Talla 37 · Buen estado</div><div style="font-size:11px;color:#C4788A;font-weight:500;margin-top:3px">Sin usar hace 6 meses</div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:7px"><span style="font-size:13px;font-weight:500;color:#2D1018">$15.000</span><div style="display:flex;gap:5px"><button class="sug-btn skip" onclick="this.closest('.sug-card').style.opacity='0.4'">Omitir</button><button class="sug-btn vender" onclick="go('s-publicar')">Vender</button></div></div></div></div>
+      <button class="btn-primary" onclick="go('s-explorar')">🛍️ Explorar el market place</button>
+      <button class="btn-secondary" onclick="go('s-publicar')">+ Publicar otra prenda</button>
+    </div>
+  </div>
+
+  <!-- EXPLORAR MARKET -->
+  <div class="screen" id="s-explorar">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-market')">←</div><div class="screen-title">Explorar</div><div style="font-size:13px;color:#C4788A;cursor:pointer;font-weight:500" onclick="go('s-vitrina')">Mi vitrina</div></div>
+    <div style="padding:0 20px 8px;flex-shrink:0">
+      <input class="field-input" type="text" placeholder="🔍  Buscar prendas..." style="margin-bottom:10px" />
+      <div class="chip-row">
+        <div class="chip selected" onclick="solo(this)">Todo</div>
+        <div class="chip" onclick="solo(this)">👕 Tops</div>
+        <div class="chip" onclick="solo(this)">👖 Bottoms</div>
+        <div class="chip" onclick="solo(this)">👗 Vestidos</div>
+        <div class="chip" onclick="solo(this)">👠 Zapatos</div>
+        <div class="chip" onclick="solo(this)">👜 Accesorios</div>
+      </div>
+    </div>
+    <div class="scroll-body" style="padding:0 20px 20px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+        <div class="section-label">48 prendas disponibles</div>
+        <div style="font-size:11px;color:#9E6B7A;cursor:pointer">Filtrar ↓</div>
+      </div>
+      <div class="vitrina-grid">
+        <div class="vitrina-card" style="cursor:pointer" onclick="go('s-prenda-detalle')">
+          <div class="vitrina-img" style="background:#F2D9DE">👗</div>
+          <div style="padding:8px 10px">
+            <div style="font-size:12px;font-weight:500;color:#2D1018">Vestido midi negro</div>
+            <div style="font-size:13px;font-weight:500;color:#C4788A;margin-top:2px">$22.000</div>
+            <div style="font-size:10px;color:#9E6B7A">Talla S · Como nuevo</div>
+            <div style="font-size:10px;color:#9E6B7A;margin-top:1px">por @carolina_m</div>
+          </div>
+        </div>
+        <div class="vitrina-card" style="cursor:pointer">
+          <div class="vitrina-img" style="background:#EDD8DC">🧥</div>
+          <div style="padding:8px 10px">
+            <div style="font-size:12px;font-weight:500;color:#2D1018">Trench beige</div>
+            <div style="font-size:13px;font-weight:500;color:#C4788A;margin-top:2px">$35.000</div>
+            <div style="font-size:10px;color:#9E6B7A">Talla M · Buen estado</div>
+            <div style="font-size:10px;color:#9E6B7A;margin-top:1px">por @vale_closet</div>
+          </div>
+        </div>
+        <div class="vitrina-card" style="cursor:pointer">
+          <div class="vitrina-img" style="background:#F9EEF0">👠</div>
+          <div style="padding:8px 10px">
+            <div style="font-size:12px;font-weight:500;color:#2D1018">Tacones nude taco bloque</div>
+            <div style="font-size:13px;font-weight:500;color:#C4788A;margin-top:2px">$18.000</div>
+            <div style="font-size:10px;color:#9E6B7A">T.37 · Como nuevo</div>
+            <div style="font-size:10px;color:#9E6B7A;margin-top:1px">por @mf_style</div>
+          </div>
+        </div>
+        <div class="vitrina-card" style="cursor:pointer">
+          <div class="vitrina-img" style="background:#F5EAEA">👜</div>
+          <div style="padding:8px 10px">
+            <div style="font-size:12px;font-weight:500;color:#2D1018">Bolso cuero camel</div>
+            <div style="font-size:13px;font-weight:500;color:#C4788A;margin-top:2px">$28.000</div>
+            <div style="font-size:10px;color:#9E6B7A">Talla única · Usado</div>
+            <div style="font-size:10px;color:#9E6B7A;margin-top:1px">por @camila.r</div>
+          </div>
+        </div>
+        <div class="vitrina-card" style="cursor:pointer">
+          <div class="vitrina-img" style="background:#F2D9DE">👗</div>
+          <div style="padding:8px 10px">
+            <div style="font-size:12px;font-weight:500;color:#2D1018">Falda plisada rosa</div>
+            <div style="font-size:13px;font-weight:500;color:#C4788A;margin-top:2px">$14.000</div>
+            <div style="font-size:10px;color:#9E6B7A">Talla S · Buen estado</div>
+            <div style="font-size:10px;color:#9E6B7A;margin-top:1px">por @sofi_moda</div>
+          </div>
+        </div>
+        <div class="vitrina-card" style="cursor:pointer">
+          <div class="vitrina-img" style="background:#EDD8DC">👔</div>
+          <div style="padding:8px 10px">
+            <div style="font-size:12px;font-weight:500;color:#2D1018">Blusa satinada vino</div>
+            <div style="font-size:13px;font-weight:500;color:#C4788A;margin-top:2px">$12.000</div>
+            <div style="font-size:10px;color:#9E6B7A">Talla M · Como nuevo</div>
+            <div style="font-size:10px;color:#9E6B7A;margin-top:1px">por @anto_style</div>
+          </div>
+        </div>
+        <div class="vitrina-card" style="cursor:pointer">
+          <div class="vitrina-img" style="background:#F9EEF0">🩳</div>
+          <div style="padding:8px 10px">
+            <div style="font-size:12px;font-weight:500;color:#2D1018">Shorts lino blanco</div>
+            <div style="font-size:13px;font-weight:500;color:#C4788A;margin-top:2px">$9.000</div>
+            <div style="font-size:10px;color:#9E6B7A">Talla S · Buen estado</div>
+            <div style="font-size:10px;color:#9E6B7A;margin-top:1px">por @lu_closet</div>
+          </div>
+        </div>
+        <div class="vitrina-card" style="cursor:pointer">
+          <div class="vitrina-img" style="background:#F5EAEA">🥿</div>
+          <div style="padding:8px 10px">
+            <div style="font-size:12px;font-weight:500;color:#2D1018">Mules negras</div>
+            <div style="font-size:13px;font-weight:500;color:#C4788A;margin-top:2px">$16.000</div>
+            <div style="font-size:10px;color:#9E6B7A">T.36 · Como nuevo</div>
+            <div style="font-size:10px;color:#9E6B7A;margin-top:1px">por @pato.moda</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-secondary">Ver más prendas</button>
+    </div>
+  </div>
+
+  <!-- DETALLE PRENDA -->
+  <div class="screen" id="s-prenda-detalle">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-explorar')">←</div><div class="screen-title">Detalle</div><div style="font-size:18px;cursor:pointer">♡</div></div>
+    <div class="scroll-body" style="padding:0 20px 20px;display:flex;flex-direction:column;gap:12px">
+      <!-- foto grande -->
+      <div style="height:220px;background:#F2D9DE;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:90px;position:relative">
+        👗
+        <div style="position:absolute;top:12px;right:12px;background:#2D1018;color:#FDF7F7;font-size:10px;padding:3px 10px;border-radius:8px;font-weight:500">Como nuevo</div>
+      </div>
+      <!-- info prenda -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-size:17px;font-weight:500;color:#2D1018">Vestido midi negro</div>
+          <div style="font-size:13px;color:#9E6B7A;margin-top:2px">Talla S · Como nuevo</div>
+        </div>
+        <div style="font-size:20px;font-weight:500;color:#C4788A">$22.000</div>
+      </div>
+      <!-- vendedora -->
+      <div style="display:flex;align-items:center;gap:10px;padding:11px 13px;background:#fff;border:0.5px solid #E8D5D5;border-radius:13px">
+        <div style="width:38px;height:38px;border-radius:50%;background:#C4788A;display:flex;align-items:center;justify-content:center;font-size:18px;color:#FDF7F7;flex-shrink:0">C</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:500;color:#2D1018">@carolina_m</div>
+          <div style="font-size:11px;color:#9E6B7A">⭐ 4.9 · 12 ventas exitosas</div>
+        </div>
+        <div style="font-size:11px;color:#C4788A;font-weight:500">Ver perfil</div>
+      </div>
+      <!-- descripción -->
+      <div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:13px;padding:13px;display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:12px;font-weight:500;color:#9E6B7A;text-transform:uppercase;letter-spacing:0.5px">Descripción</div>
+        <div style="font-size:13px;color:#2D1018;line-height:1.6">Vestido midi en color negro, corte recto, tela satinada. Usado solo una vez para un evento. Sin manchas ni desperfectos. Entrega en metro o envío a coordinar.</div>
+      </div>
+      <!-- detalles -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="background:#FDF0F2;border-radius:11px;padding:10px;text-align:center"><div style="font-size:10px;color:#9E6B7A">Talla</div><div style="font-size:14px;font-weight:500;color:#2D1018;margin-top:2px">S</div></div>
+        <div style="background:#FDF0F2;border-radius:11px;padding:10px;text-align:center"><div style="font-size:10px;color:#9E6B7A">Estado</div><div style="font-size:14px;font-weight:500;color:#2D1018;margin-top:2px">Como nuevo</div></div>
+        <div style="background:#FDF0F2;border-radius:11px;padding:10px;text-align:center"><div style="font-size:10px;color:#9E6B7A">Categoría</div><div style="font-size:14px;font-weight:500;color:#2D1018;margin-top:2px">Vestido</div></div>
+        <div style="background:#FDF0F2;border-radius:11px;padding:10px;text-align:center"><div style="font-size:10px;color:#9E6B7A">Entrega</div><div style="font-size:14px;font-weight:500;color:#2D1018;margin-top:2px">Metro / Envío</div></div>
+      </div>
+    </div>
+    <div class="bottom-cta">
+      <button class="btn-primary" onclick="go('s-chat')">💬 Contactar a @carolina_m</button>
+      <button class="btn-secondary" onclick="go('s-explorar')">Seguir explorando</button>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="screen" id="s-chat">
+    <div class="screen-header" style="border-bottom:0.5px solid #E8D5D5;padding-bottom:12px">
+      <div class="back-btn" onclick="go('s-prenda-detalle')">←</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:32px;height:32px;border-radius:50%;background:#C4788A;display:flex;align-items:center;justify-content:center;font-size:15px;color:#FDF7F7">C</div>
+        <div><div style="font-size:14px;font-weight:500;color:#2D1018">@carolina_m</div><div style="font-size:10px;color:#9E6B7A">Activa hace 5 min</div></div>
+      </div>
+      <div style="font-size:18px">👗</div>
+    </div>
+    <!-- prenda en contexto -->
+    <div style="margin:10px 16px;background:#FDF0F2;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;border:0.5px solid #E8C5CC;flex-shrink:0">
+      <span style="font-size:24px">👗</span>
+      <div style="flex:1"><div style="font-size:12px;font-weight:500;color:#2D1018">Vestido midi negro · Talla S</div><div style="font-size:11px;color:#C4788A;font-weight:500">$22.000</div></div>
+      <div style="font-size:10px;color:#9E6B7A;background:#fff;padding:3px 8px;border-radius:7px;border:0.5px solid #E8D5D5">Como nuevo</div>
+    </div>
+    <!-- mensajes -->
+    <div class="scroll-body" style="padding:8px 16px;display:flex;flex-direction:column;gap:8px" id="chat-msgs">
+      <!-- mensaje sistema -->
+      <div style="text-align:center;font-size:11px;color:#9E6B7A;padding:4px 0">Hoy · 15:32</div>
+      <!-- mensaje vendedora -->
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <div style="width:26px;height:26px;border-radius:50%;background:#C4788A;display:flex;align-items:center;justify-content:center;font-size:12px;color:#FDF7F7;flex-shrink:0">C</div>
+        <div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:14px 14px 14px 4px;padding:10px 12px;max-width:220px">
+          <div style="font-size:13px;color:#2D1018;line-height:1.5">¡Hola! El vestido está en perfecto estado, solo lo usé una vez 🖤</div>
+          <div style="font-size:10px;color:#9E6B7A;margin-top:4px">15:32</div>
+        </div>
+      </div>
+      <!-- mensaje compradora (yo) -->
+      <div style="display:flex;justify-content:flex-end">
+        <div style="background:#2D1018;border-radius:14px 14px 4px 14px;padding:10px 12px;max-width:220px">
+          <div style="font-size:13px;color:#FDF7F7;line-height:1.5">¡Hola! Me encantó el vestido. ¿Tienes más fotos del detalle?</div>
+          <div style="font-size:10px;color:#9E6B7A;margin-top:4px;text-align:right">15:34</div>
+        </div>
+      </div>
+      <!-- vendedora -->
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <div style="width:26px;height:26px;border-radius:50%;background:#C4788A;display:flex;align-items:center;justify-content:center;font-size:12px;color:#FDF7F7;flex-shrink:0">C</div>
+        <div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:14px 14px 14px 4px;padding:10px 12px;max-width:220px">
+          <div style="font-size:13px;color:#2D1018;line-height:1.5">¡Claro! Te mando más fotos ahora. ¿Tienes alguna duda del talle? 😊</div>
+          <div style="font-size:10px;color:#9E6B7A;margin-top:4px">15:35</div>
+        </div>
+      </div>
+    </div>
+    <!-- input mensaje -->
+    <div style="padding:10px 16px 20px;display:flex;gap:8px;align-items:center;border-top:0.5px solid #E8D5D5;flex-shrink:0">
+      <input id="chat-input" class="field-input" type="text" placeholder="Escribe un mensaje..." style="flex:1;border-radius:20px;padding:10px 14px" onkeydown="if(event.key==='Enter')sendMsg()" />
+      <button onclick="sendMsg()" style="width:38px;height:38px;border-radius:50%;background:#C4788A;border:none;color:#FDF7F7;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">↑</button>
+    </div>
+  </div>
+
+  <div class="screen" id="s-publicar">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-market')">←</div><div class="screen-title">Publicar prenda</div><div style="width:32px"></div></div>
+    <div class="scroll-body" style="padding:0 24px 16px;display:flex;flex-direction:column;gap:14px">
+      <div style="height:140px;background:#F9EEF0;border-radius:14px;border:1.5px dashed #E8C5CC;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;cursor:pointer" id="pub-zone" onclick="pubUp()">
+        <div id="pub-e" style="display:flex;flex-direction:column;align-items:center;gap:7px"><span style="font-size:32px">📷</span><span style="font-size:12px;font-weight:500;color:#2D1018">Agrega fotos de la prenda</span></div>
+        <div id="pub-d" style="display:none;flex-direction:column;align-items:center;gap:6px"><span style="font-size:52px">👗</span><span style="font-size:11px;color:#9E6B7A">Foto lista ✓</span></div>
+      </div>
+      <div><div class="field-label">Nombre</div><input class="field-input" style="margin-top:5px" type="text" value="Vestido floral midi" /></div>
+      <div><div class="field-label">Estado</div><div class="chip-row" style="margin-top:5px"><div class="chip selected" onclick="solo(this)">Como nuevo</div><div class="chip" onclick="solo(this)">Buen estado</div><div class="chip" onclick="solo(this)">Usado</div></div></div>
+      <div><div class="field-label">Categoría</div><div class="chip-row" style="margin-top:5px"><div class="chip selected" onclick="solo(this)">Vestidos</div><div class="chip" onclick="solo(this)">Tops</div><div class="chip" onclick="solo(this)">Bottoms</div><div class="chip" onclick="solo(this)">Zapatos</div></div></div>
+      <div><div class="field-label">Precio</div><div style="display:flex;align-items:center;gap:8px;margin-top:5px"><span style="font-size:15px;font-weight:500;color:#9E6B7A">$</span><input class="field-input" type="number" value="18000" style="font-size:15px;font-weight:500" /></div><div style="font-size:11px;color:#C4788A;margin-top:4px">ReVe sugiere $18.000 según prendas similares</div></div>
+    </div>
+    <div class="bottom-cta"><button class="btn-primary" onclick="go('s-pub-ok')">Publicar ahora ✦</button><button class="btn-secondary" onclick="go('s-market')">Cancelar</button></div>
+  </div>
+
+  <div class="screen" id="s-pub-ok">
+    <div class="success-body">
+      <div class="success-circle">✦</div>
+      <div style="font-size:20px;font-weight:500;color:#2D1018">¡Prenda publicada!</div>
+      <div style="font-size:13px;color:#9E6B7A;line-height:1.6;max-width:230px">Tu vestido floral midi ya está en el market place. Te avisaremos cuando alguien se interese.</div>
+      <button class="btn-primary" style="margin-top:8px;width:100%" onclick="go('s-vitrina')">Ver mi vitrina</button>
+      <button class="btn-secondary" onclick="go('s-market')">Volver al market</button>
+    </div>
+  </div>
+
+  <div class="screen" id="s-vitrina">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-market')">←</div><div class="screen-title">Mi vitrina</div><div style="font-size:20px;cursor:pointer;color:#C4788A" onclick="go('s-publicar')">+</div></div>
+    <div class="tabs-row"><div class="tbt active" onclick="swTab(this,'tv-a')">Activas</div><div class="tbt" onclick="swTab(this,'tv-v')">Vendidas</div></div>
+    <div class="scroll-body" style="padding:0 20px 20px;display:flex;flex-direction:column;gap:12px">
+      <div class="stats-row" style="margin-top:8px"><div class="stat-card"><div class="stat-num">4</div><div class="stat-label">Publicadas</div></div><div class="stat-card"><div class="stat-num">$43.000</div><div class="stat-label">Ganado</div></div><div class="stat-card"><div class="stat-num">2</div><div class="stat-label">Vendidas</div></div></div>
+      <div id="tv-a"><div class="vitrina-grid">
+        <div class="vitrina-card"><div class="vitrina-img">👗<div class="vstatus st-a">Activa</div></div><div style="padding:8px 10px"><div style="font-size:12px;font-weight:500;color:#2D1018">Vestido floral midi</div><div style="font-size:13px;font-weight:500;color:#C4788A;margin-top:2px">$18.000</div><div style="font-size:10px;color:#9E6B7A">👁 12 vistas</div></div></div>
+        <div class="vitrina-card"><div class="vitrina-img">🧥<div class="vstatus st-a">Activa</div></div><div style="padding:8px 10px"><div style="font-size:12px;font-weight:500;color:#2D1018">Blazer azul marino</div><div style="font-size:13px;font-weight:500;color:#C4788A;margin-top:2px">$25.000</div><div style="font-size:10px;color:#9E6B7A">👁 8 vistas</div></div></div>
+        <div class="vitrina-card"><div class="vitrina-img">👠<div class="vstatus st-a">Activa</div></div><div style="padding:8px 10px"><div style="font-size:12px;font-weight:500;color:#2D1018">Tacones negros</div><div style="font-size:13px;font-weight:500;color:#C4788A;margin-top:2px">$15.000</div><div style="font-size:10px;color:#9E6B7A">👁 5 vistas</div></div></div>
+        <div class="vitrina-card"><div class="vitrina-img">👜<div class="vstatus" style="background:#F2D9DE;color:#C4788A">Nueva</div></div><div style="padding:8px 10px"><div style="font-size:12px;font-weight:500;color:#2D1018">Bolso cuero negro</div><div style="font-size:13px;font-weight:500;color:#C4788A;margin-top:2px">$22.000</div><div style="font-size:10px;color:#9E6B7A">👁 2 vistas</div></div></div>
+      </div></div>
+      <div id="tv-v" style="display:none"><div class="vitrina-grid">
+        <div class="vitrina-card"><div class="vitrina-img" style="background:#F5EAEA">👗<div class="vstatus st-v">Vendida</div></div><div style="padding:8px 10px"><div style="font-size:12px;font-weight:500;color:#2D1018">Falda plisada beige</div><div style="font-size:13px;font-weight:500;color:#C4788A;margin-top:2px">$20.000</div><div style="font-size:10px;color:#9E6B7A">✓ Hace 2 días</div></div></div>
+        <div class="vitrina-card"><div class="vitrina-img" style="background:#F5EAEA">👟<div class="vstatus st-v">Vendida</div></div><div style="padding:8px 10px"><div style="font-size:12px;font-weight:500;color:#2D1018">Sneakers rosas</div><div style="font-size:13px;font-weight:500;color:#C4788A;margin-top:2px">$23.000</div><div style="font-size:10px;color:#9E6B7A">✓ Hace 1 semana</div></div></div>
+      </div></div>
+      <button class="btn-primary" onclick="go('s-publicar')">+ Publicar nueva prenda</button>
+    </div>
+  </div>
+
+  <!-- LOADING GENÉRICO -->
+  <div class="screen" id="s-loading">
+    <div class="screen-header"><div style="width:32px"></div><div class="screen-title" id="load-title">Analizando...</div><div style="width:32px"></div></div>
+    <div class="loading-body">
+      <div class="loading-ring"></div>
+      <div style="font-size:14px;font-weight:500;color:#2D1018;text-align:center" id="load-sub">ReVe está trabajando</div>
+      <div class="loading-steps" id="load-steps"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATOS LOOKS ──
+const looks = [
+  {badge:"Casual · Templado",bg:"#F9EEF0",tB:"#F2D9DE",bB:"#EDD8DC",sB:"#F5EAEA",top:"👚",bot:"👖",sho:"👟",acc:"👜",name:"Look Sunday Brunch",tags:["Casual","Cómodo"],prendas:[{e:"👚",n:"Blusa blanca lino",u:"3 usos"},{e:"👖",n:"Mom jeans azul",u:"8 usos"},{e:"👟",n:"Sneakers blancas",u:"27 usos"},{e:"👜",n:"Bolso beige mini",u:"5 usos"}]},
+  {badge:"Trabajo · Templado",bg:"#F5EAEA",tB:"#EDD8DC",bB:"#F2D9DE",sB:"#E8C5CC",top:"👔",bot:"👗",sho:"👠",acc:"💼",name:"Look Office Chic",tags:["Elegante","Clásico"],prendas:[{e:"👔",n:"Blusa satinada nude",u:"7 usos"},{e:"👗",n:"Falda midi beige",u:"¡Sin estrenar!"},{e:"👠",n:"Tacones nude",u:"9 usos"},{e:"💼",n:"Maletín estructurado",u:"18 usos"}]},
+  {badge:"Noche · Templado",bg:"#F0E8EC",tB:"#E8C5CC",bB:"#2D1018",sB:"#F2D9DE",top:"🫱",bot:"🩲",sho:"👠",acc:"👛",name:"Look Night Out",tags:["Nocturno","Trendy"],prendas:[{e:"🫱",n:"Top negro ajustado",u:"¡Sin estrenar!"},{e:"🩲",n:"Pantalón wide leg",u:"4 usos"},{e:"👠",n:"Tacones vino",u:"6 usos"},{e:"👛",n:"Clutch dorado",u:"1 uso"}]},
+  {badge:"Casual · Calor",bg:"#FDF0F2",tB:"#F5EAEA",bB:"#F2D9DE",sB:"#EDD8DC",top:"👕",bot:"🩳",sho:"🥿",acc:"🧣",name:"Look Weekend Vibes",tags:["Fresco","Relajado"],prendas:[{e:"👕",n:"Camiseta rosa palo",u:"15 usos"},{e:"🩳",n:"Shorts beige",u:"8 usos"},{e:"🥿",n:"Sandalias planas",u:"22 usos"},{e:"🧣",n:"Bolso de rafia",u:"3 usos"}]}
+];
+const mdays = [
+  {day:"Día 1 — Lunes 14",act:"Turismo + Cena",bg:"#F9EEF0",tB:"#F2D9DE",bB:"#EDD8DC",sB:"#F5EAEA",top:"🧥",bot:"👖",sho:"👟",acc:"👜",name:"Look Turismo Chic",tags:["Versátil","Templado"],prendas:[{e:"🧥",n:"Blazer camel oversize",u:"2 usos"},{e:"👖",n:"Mom jeans azul oscuro",u:"8 usos"},{e:"👟",n:"Sneakers blancas",u:"27 usos"}]},
+  {day:"Día 2 — Martes 15",act:"Reuniones + Cena",bg:"#F5EAEA",tB:"#EDD8DC",bB:"#F2D9DE",sB:"#E8C5CC",top:"👔",bot:"👗",sho:"👠",acc:"💼",name:"Look Office to Dinner",tags:["Elegante","Clásico"],prendas:[{e:"👔",n:"Blusa satinada nude",u:"7 usos"},{e:"👗",n:"Falda midi beige",u:"¡Sin estrenar!"},{e:"👠",n:"Tacones nude",u:"9 usos"}]},
+  {day:"Día 3 — Miércoles 16",act:"Turismo libre",bg:"#FDF0F2",tB:"#F5EAEA",bB:"#F2D9DE",sB:"#EDD8DC",top:"👚",bot:"🩳",sho:"🥿",acc:"👜",name:"Look Weekend Vibes",tags:["Relajado","Casual"],prendas:[{e:"👚",n:"Blusa blanca lino",u:"3 usos"},{e:"🩳",n:"Shorts beige",u:"8 usos"},{e:"🥿",n:"Sandalias planas",u:"22 usos"}]}
+];
+const malts = [
+  {top:"👕",bot:"👖",sho:"👟",acc:"🧣",name:"Look Casual Vibes",tags:["Cómodo"],bg:"#F9EEF0",tB:"#F5EAEA",bB:"#EDD8DC",sB:"#F2D9DE",prendas:[{e:"👕",n:"Camiseta rosa palo",u:"15 usos"},{e:"👖",n:"Mom jeans",u:"12 usos"},{e:"👟",n:"Sneakers",u:"27 usos"}]},
+  {top:"🧥",bot:"👗",sho:"👠",acc:"👛",name:"Look Romántico",tags:["Femenino"],bg:"#F5EAEA",tB:"#EDD8DC",bB:"#F2D9DE",sB:"#E8C5CC",prendas:[{e:"🧥",n:"Blazer camel",u:"2 usos"},{e:"👗",n:"Falda midi",u:"Sin estrenar"},{e:"👠",n:"Tacones nude",u:"9 usos"}]}
+];
+const shData = {
+  verde:{emoji:"👗",label:"Vestido wrap terracota",titulo:"¡Cómprala!",sub:"Esta prenda fue hecha para ti",razones:[{i:"✦",t:"<b>Morfología perfecta</b> — El corte wrap marca tu cintura."},{i:"🍂",t:"<b>Color ideal</b> — El terracota potencia tu colorimetría Otoño."},{i:"◈",t:"<b>Versátil</b> — Combina con 6 prendas de tu closet."}],criterios:[{l:"Morfología",v:95,c:"fv",t:"Excelente"},{l:"Colorimetría",v:92,c:"fv",t:"Ideal"},{l:"Versatilidad",v:80,c:"fv",t:"Alta"},{l:"Valor closet",v:88,c:"fv",t:"Muy bueno"}]},
+  amarillo:{emoji:"🧥",label:"Blazer oversize gris",titulo:"Piénsalo bien",sub:"Funciona, pero con condiciones",razones:[{i:"◑",t:"<b>Color neutro</b> — El gris frío no potencia tu colorimetría cálida."},{i:"⚠️",t:"<b>Ojo con el volumen</b> — Puede ocultar tu cintura. Úsalo con cinturón."},{i:"◈",t:"<b>Combina con 4 prendas</b> — Opciones limitadas en tu closet."}],criterios:[{l:"Morfología",v:55,c:"fa",t:"Regular"},{l:"Colorimetría",v:50,c:"fa",t:"Neutral"},{l:"Versatilidad",v:65,c:"fa",t:"Media"},{l:"Valor closet",v:60,c:"fa",t:"Moderado"}]},
+  rojo:{emoji:"👗",label:"Vestido recto azul eléctrico",titulo:"Mejor no",sub:"No es la mejor compra para ti",razones:[{i:"💔",t:"<b>Morfología</b> — El corte recto oculta tu cintura natural."},{i:"🚫",t:"<b>Color difícil</b> — El azul eléctrico no favorece tu colorimetría Otoño."},{i:"◻",t:"<b>No combina</b> — Solo 1 prenda de tu closet va con esto."}],criterios:[{l:"Morfología",v:20,c:"fr",t:"No favorece"},{l:"Colorimetría",v:15,c:"fr",t:"No ideal"},{l:"Versatilidad",v:10,c:"fr",t:"Muy baja"},{l:"Valor closet",v:12,c:"fr",t:"Bajo"}]}
+};
+
+let lkIdx=0, mlIdx=0, mlAlt=0;
+let loadTarget='', loadSteps=[];
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goLoad(target, steps) {
+  loadTarget = target; loadSteps = steps;
+  go('s-loading');
+  document.getElementById('load-steps').innerHTML = steps.map((s,i)=>`<div class="loading-step"><div class="sdot" id="ld${i}"></div>${s}</div>`).join('');
+  document.getElementById('ld0').classList.add('active');
+  let i=0;
+  const iv = setInterval(()=>{
+    document.getElementById('ld'+i).className='sdot done'; i++;
+    if(i<steps.length) document.getElementById('ld'+i).classList.add('active');
+    else { clearInterval(iv); setTimeout(()=>{ go(loadTarget); if(loadTarget==='s-look-swipe'){lkIdx=0;lkRender(looks[0]);} if(loadTarget==='s-maleta-swipe'){mlIdx=0;mlAlt=0;mlRender(mdays[0]);} if(loadTarget==='s-shopper-result')shVerd('verde'); },400); }
+  },650);
+}
+
+function lkRender(l) {
+  document.getElementById('lk-cnt').textContent=`${lkIdx+1} de ${looks.length}`;
+  document.getElementById('lk-badge').textContent=l.badge;
+  document.getElementById('lk-bg').style.background=l.bg;
+  const t=document.getElementById('lk-top');t.textContent=l.top;t.style.background=l.tB;
+  const b=document.getElementById('lk-bot');b.textContent=l.bot;b.style.background=l.bB;
+  const s=document.getElementById('lk-sho');s.textContent=l.sho;s.style.background=l.sB;
+  document.getElementById('lk-acc').textContent=l.acc;
+  document.getElementById('lk-name').textContent=l.name;
+  document.getElementById('lk-tags').innerHTML=l.tags.map(t=>`<span class="look-tag">${t}</span>`).join('');
+  document.getElementById('lk-prendas').innerHTML=l.prendas.map(p=>`<div class="p-row"><span style="font-size:14px;width:18px;text-align:center">${p.e}</span><span style="font-size:12px;font-weight:500;color:#2D1018;flex:1">${p.n}</span><span style="font-size:10px;color:#9E6B7A">${p.u}</span></div>`).join('');
+}
+function lkSwipe(a) {
+  const card=document.getElementById('lk-card');
+  if(a==='change'){card.style.transform='scale(0.95)';card.style.opacity='0';setTimeout(()=>{card.style.transition='none';card.style.transform='';card.style.opacity='1';setTimeout(()=>{card.style.transition='';},40);const alt={...looks[(lkIdx+1)%looks.length]};lkRender(alt);},280);return;}
+  const dir=a==='like'?1:-1;
+  card.style.transform=`translateX(${dir*90}px) rotate(${dir*5}deg)`;card.style.opacity='0';
+  setTimeout(()=>{card.style.transition='none';card.style.transform='';card.style.opacity='1';setTimeout(()=>{card.style.transition='';},40);
+    if(a==='like'){const h=new Date().getHours();const m=h>=5&&h<12?'un día':h>=12&&h<19?'una tarde':'una noche';document.getElementById('lk-ok-title').textContent='¡Excelente elección!';document.getElementById('lk-ok-sub').textContent=`Vamos por ${m} espectacular ✦`;go('s-look-ok');return;}
+    lkIdx=(lkIdx+1)%looks.length;lkRender(looks[lkIdx]);
+  },300);
+}
+
+function mlRender(l) {
+  document.getElementById('ml-cnt').textContent=`Día ${mlIdx+1} de ${mdays.length}`;
+  document.getElementById('ml-day').textContent=l.day||l.dayname;
+  document.getElementById('ml-act').textContent=l.act;
+  document.getElementById('ml-bg').style.background=l.bg;
+  const t=document.getElementById('ml-top');t.textContent=l.top;t.style.background=l.tB;
+  const b=document.getElementById('ml-bot');b.textContent=l.bot;b.style.background=l.bB;
+  const s=document.getElementById('ml-sho');s.textContent=l.sho;s.style.background=l.sB;
+  document.getElementById('ml-acc').textContent=l.acc;
+  document.getElementById('ml-name').textContent=l.name;
+  document.getElementById('ml-tags').innerHTML=l.tags.map(t=>`<span class="look-tag">${t}</span>`).join('');
+  document.getElementById('ml-prendas').innerHTML=l.prendas.map(p=>`<div class="p-row"><span style="font-size:13px;width:18px;text-align:center">${p.e}</span><span style="font-size:12px;font-weight:500;color:#2D1018;flex:1">${p.n}</span><span style="font-size:10px;color:#9E6B7A">${p.u}</span></div>`).join('');
+}
+function mlSwipe(a) {
+  const card=document.getElementById('ml-card');
+  if(a==='change'){card.style.transform='scale(0.95)';card.style.opacity='0';setTimeout(()=>{card.style.transition='none';card.style.transform='';card.style.opacity='1';setTimeout(()=>{card.style.transition='';},40);const alt=Object.assign({},malts[mlAlt%malts.length],{day:mdays[mlIdx].day,act:mdays[mlIdx].act});mlAlt++;mlRender(alt);},280);return;}
+  const dir=a==='like'?1:-1;
+  card.style.transform=`translateX(${dir*90}px) rotate(${dir*5}deg)`;card.style.opacity='0';
+  setTimeout(()=>{card.style.transition='none';card.style.transform='';card.style.opacity='1';setTimeout(()=>{card.style.transition='';},40);
+    mlIdx++;if(mlIdx>=mdays.length){go('s-maleta-list');return;}mlAlt=0;mlRender(mdays[mlIdx]);
+  },300);
+}
+
+function shVerd(tipo) {
+  const v=shData[tipo];
+  ['sbv','sba','sbr'].forEach(id=>document.getElementById(id).style.background='#fff');
+  ['sbv','sba','sbr'].forEach(id=>{document.getElementById(id).style.color='#9E6B7A';document.getElementById(id).style.fontWeight='normal';});
+  const btnId=tipo==='verde'?'sbv':tipo==='amarillo'?'sba':'sbr';
+  document.getElementById(btnId).style.background='#2D1018';document.getElementById(btnId).style.color='#FDF7F7';document.getElementById(btnId).style.fontWeight='500';
+  document.getElementById('sh-emoji').textContent=v.emoji;
+  document.getElementById('sh-label').textContent=v.label;
+  document.getElementById('sh-hdr').className='sem-header '+tipo;
+  document.getElementById('sh-verd').textContent=v.titulo;
+  document.getElementById('sh-sub').textContent=v.sub;
+  document.getElementById('sl-v').className='sml '+(tipo==='verde'?'on-v':'off');
+  document.getElementById('sl-a').className='sml '+(tipo==='amarillo'?'on-a':'off');
+  document.getElementById('sl-r').className='sml '+(tipo==='rojo'?'on-r':'off');
+  document.getElementById('sh-body').innerHTML=v.razones.map(r=>`<div style="display:flex;align-items:flex-start;gap:9px"><span style="font-size:15px;flex-shrink:0">${r.i}</span><span style="font-size:12px;color:#2D1018;line-height:1.5">${r.t}</span></div>`).join('');
+  document.getElementById('sh-crit').innerHTML=v.criterios.map(c=>`<div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:11px;padding:9px 11px"><div style="font-size:11px;color:#9E6B7A;margin-bottom:3px">${c.l}</div><div class="crit-bar"><div class="crit-fill ${c.c}" style="width:${c.v}%"></div></div><div style="font-size:12px;font-weight:500;color:#2D1018;margin-top:3px">${c.t}</div></div>`).join('');
+}
+
+// uploads
+function inspoUpload(){if(document.getElementById('inspo-done').style.display==='flex')return;document.getElementById('inspo-empty').style.display='none';document.getElementById('inspo-done').style.display='flex';document.getElementById('inspo-zone').classList.add('done');const b=document.getElementById('btn-inspo');b.style.opacity='1';b.style.pointerEvents='auto';}
+function asUpload1(){if(document.getElementById('as-d1').style.display==='flex')return;document.getElementById('as-e1').style.display='none';document.getElementById('as-d1').style.display='flex';document.getElementById('as-zone1').classList.add('done');const b=document.getElementById('btn-as1');b.style.opacity='1';b.style.pointerEvents='auto';}
+function asUpload2(){if(document.getElementById('as-d2').style.display==='flex')return;document.getElementById('as-e2').style.display='none';document.getElementById('as-d2').style.display='flex';document.getElementById('as-zone2').classList.add('done');const b=document.getElementById('btn-as2');b.style.opacity='1';b.style.pointerEvents='auto';}
+function shUpload(){if(document.getElementById('sh-d').style.display==='flex')return;document.getElementById('sh-e').style.display='none';document.getElementById('sh-d').style.display='flex';document.getElementById('sh-zone').classList.add('done');const b=document.getElementById('btn-sh');b.style.opacity='1';b.style.pointerEvents='auto';}
+function pubUp(){document.getElementById('pub-e').style.display='none';document.getElementById('pub-d').style.display='flex';document.getElementById('pub-zone').style.borderStyle='solid';document.getElementById('pub-zone').style.borderColor='#C4788A';}
+
+function selOpt(el){el.closest('.quiz-options').querySelectorAll('.quiz-opt').forEach(o=>{o.classList.remove('selected');o.querySelector('.oi').textContent='○';});el.classList.add('selected');el.querySelector('.oi').textContent='●';}
+function solo(el){el.closest('.chip-row').querySelectorAll('.chip,.tag').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');}
+function selCard(el){el.parentElement.querySelectorAll('div[onclick]').forEach(c=>{c.style.borderColor='#E8D5D5';c.style.background='#fff';});el.style.borderColor='#C4788A';el.style.background='#FDF0F2';}
+function chk(el){el.classList.toggle('checked');el.textContent=el.classList.contains('checked')?'✓':'';}
+function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const txt = input.value.trim();
+  if (!txt) return;
+  const msgs = document.getElementById('chat-msgs');
+  const bubble = document.createElement('div');
+  bubble.style.cssText = 'display:flex;justify-content:flex-end';
+  bubble.innerHTML = `<div style="background:#2D1018;border-radius:14px 14px 4px 14px;padding:10px 12px;max-width:220px"><div style="font-size:13px;color:#FDF7F7;line-height:1.5">${txt}</div><div style="font-size:10px;color:#9E6B7A;margin-top:4px;text-align:right">ahora</div></div>`;
+  msgs.appendChild(bubble);
+  input.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    const replies = ['¡Claro, te mando más fotos! 📸','Sí, está disponible 😊','¡Por supuesto! Podemos coordinar la entrega','El precio es negociable si te interesa 🌸'];
+    const r = replies[Math.floor(Math.random()*replies.length)];
+    const rb = document.createElement('div');
+    rb.style.cssText = 'display:flex;gap:8px;align-items:flex-end';
+    rb.innerHTML = `<div style="width:26px;height:26px;border-radius:50%;background:#C4788A;display:flex;align-items:center;justify-content:center;font-size:12px;color:#FDF7F7;flex-shrink:0">C</div><div style="background:#fff;border:0.5px solid #E8D5D5;border-radius:14px 14px 14px 4px;padding:10px 12px;max-width:220px"><div style="font-size:13px;color:#2D1018;line-height:1.5">${r}</div><div style="font-size:10px;color:#9E6B7A;margin-top:4px">ahora</div></div>`;
+    msgs.appendChild(rb);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 1000);
+}
+function swTab(el,tid){document.querySelectorAll('.tbt').forEach(t=>t.classList.remove('active'));el.classList.add('active');document.getElementById('tv-a').style.display='none';document.getElementById('tv-v').style.display='none';document.getElementById(tid).style.display='block';}
+
+shVerd('verde');
+</script>
