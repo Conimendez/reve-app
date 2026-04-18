@@ -621,9 +621,42 @@
     </div>
   </div>
 
-  <!-- ═══════ ARMAR LOOK ═══════ -->
+  <!-- ═══════ ARMAR LOOK — ELECCIÓN ═══════ -->
   <div class="screen" id="s-look-cfg">
     <div class="screen-header"><div class="back-btn" onclick="go('s-home')">←</div><div class="screen-title">Armar look</div><div style="width:32px"></div></div>
+    <div class="screen-sub">¿Cómo quieres armar tu look hoy?</div>
+    <div class="scroll-body" style="padding:0 24px;display:flex;flex-direction:column;gap:14px">
+      <!-- opción IA -->
+      <div onclick="go('s-look-ia')" style="background:#2D1018;border-radius:20px;padding:24px;cursor:pointer;display:flex;gap:16px;align-items:center;position:relative;overflow:hidden">
+        <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(196,120,138,0.15)"></div>
+        <div style="width:52px;height:52px;border-radius:14px;background:rgba(196,120,138,0.25);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">✦</div>
+        <div style="flex:1;z-index:1">
+          <div style="font-size:16px;font-weight:500;color:#FDF7F7;margin-bottom:4px">ReVe me sugiere</div>
+          <div style="font-size:12px;color:#9E6B7A;line-height:1.5">Dile la ocasión y el clima — la IA arma looks completos con tu closet para que elijas</div>
+        </div>
+        <div style="font-size:18px;color:#C4788A;z-index:1">→</div>
+      </div>
+      <!-- opción manual -->
+      <div onclick="go('s-look-manual')" style="background:#FDF0F2;border:0.5px solid #E8C5CC;border-radius:20px;padding:24px;cursor:pointer;display:flex;gap:16px;align-items:center;position:relative;overflow:hidden">
+        <div style="position:absolute;bottom:-30px;left:-20px;width:100px;height:100px;border-radius:50%;background:rgba(196,120,138,0.1)"></div>
+        <div style="width:52px;height:52px;border-radius:14px;background:#E8C5CC;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">✏️</div>
+        <div style="flex:1;z-index:1">
+          <div style="font-size:16px;font-weight:500;color:#2D1018;margin-bottom:4px">Lo armo yo misma</div>
+          <div style="font-size:12px;color:#9E6B7A;line-height:1.5">Elige prendas una por una desde tu closet virtual y combínalas a tu gusto</div>
+        </div>
+        <div style="font-size:18px;color:#C4788A;z-index:1">→</div>
+      </div>
+      <!-- tip -->
+      <div style="background:#F9EEF0;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start">
+        <span style="font-size:14px;flex-shrink:0">💡</span>
+        <div style="font-size:12px;color:#9E6B7A;line-height:1.5">Puedes guardar cualquier look — ya sea sugerido por ReVe o armado por ti — en tu sección de Looks favoritos.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ ARMAR LOOK — IA CONFIG ═══════ -->
+  <div class="screen" id="s-look-ia">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-look-cfg')">←</div><div class="screen-title">ReVe me sugiere</div><div style="width:32px"></div></div>
     <div class="screen-sub">Cuéntanos el contexto y ReVe hace la magia</div>
     <div class="scroll-body" style="padding:0 24px;display:flex;flex-direction:column;gap:16px">
       <div><div class="field-label">Ocasión</div><div class="chip-row" style="margin-top:6px"><div class="chip" onclick="solo(this)">💼 Trabajo</div><div class="chip" onclick="solo(this)">☕ Casual</div><div class="chip" onclick="solo(this)">🌙 Noche</div><div class="chip" onclick="solo(this)">🌿 Brunch</div><div class="chip" onclick="solo(this)">✈️ Viaje</div><div class="chip" onclick="solo(this)">🎉 Fiesta</div></div></div>
@@ -636,6 +669,72 @@
       <div><div class="field-label">Vibe</div><div class="chip-row" style="margin-top:6px"><div class="chip" onclick="solo(this)">Minimalista</div><div class="chip" onclick="solo(this)">Elegante</div><div class="chip" onclick="solo(this)">Relajado</div><div class="chip" onclick="solo(this)">Trendy</div><div class="chip" onclick="solo(this)">Romántico</div></div></div>
     </div>
     <div class="bottom-cta"><button class="btn-primary" onclick="goLoad('s-look-swipe',['Detectando estilo y clima','Buscando en tu closet','Armando combinaciones','Preparando tus looks'])">Ver mis looks ✦</button></div>
+  </div>
+
+  <!-- ═══════ ARMAR LOOK — MANUAL ═══════ -->
+  <div class="screen" id="s-look-manual">
+    <div class="screen-header"><div class="back-btn" onclick="go('s-look-cfg')">←</div><div class="screen-title">Lo armo yo misma</div><div style="width:32px"></div></div>
+    <div class="screen-sub">Elige una prenda por categoría para armar tu look</div>
+
+    <!-- preview look en construcción -->
+    <div style="margin:0 20px 12px;background:#F9EEF0;border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:space-around;min-height:100px;flex-shrink:0">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div style="width:44px;height:44px;border-radius:10px;background:#E8C5CC;display:flex;align-items:center;justify-content:center;font-size:22px" id="ml-sel-top">+</div>
+        <span style="font-size:9px;color:#9E6B7A">Top</span>
+      </div>
+      <div style="width:1px;height:40px;background:#E8D5D5"></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div style="width:44px;height:44px;border-radius:10px;background:#E8C5CC;display:flex;align-items:center;justify-content:center;font-size:22px" id="ml-sel-bot">+</div>
+        <span style="font-size:9px;color:#9E6B7A">Bottom</span>
+      </div>
+      <div style="width:1px;height:40px;background:#E8D5D5"></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div style="width:44px;height:44px;border-radius:10px;background:#E8C5CC;display:flex;align-items:center;justify-content:center;font-size:22px" id="ml-sel-sho">+</div>
+        <span style="font-size:9px;color:#9E6B7A">Zapatos</span>
+      </div>
+      <div style="width:1px;height:40px;background:#E8D5D5"></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div style="width:44px;height:44px;border-radius:10px;background:#E8C5CC;display:flex;align-items:center;justify-content:center;font-size:22px" id="ml-sel-acc">+</div>
+        <span style="font-size:9px;color:#9E6B7A">Accesorio</span>
+      </div>
+    </div>
+
+    <!-- categorías seleccionables -->
+    <div class="scroll-body" style="padding:0 20px 16px;display:flex;flex-direction:column;gap:14px">
+
+      <div><div class="field-label">👕 Tops</div>
+      <div style="display:flex;gap:8px;margin-top:8px;overflow-x:auto;padding-bottom:4px">
+        <div onclick="selPrenda('top','👚','#F2D9DE',this)" style="flex-shrink:0;width:70px;height:70px;border-radius:12px;background:#F2D9DE;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer"><span style="font-size:26px">👚</span><span style="font-size:9px;color:#9E6B7A">Blusa lino</span></div>
+        <div onclick="selPrenda('top','👔','#EDD8DC',this)" style="flex-shrink:0;width:70px;height:70px;border-radius:12px;background:#EDD8DC;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer"><span style="font-size:26px">👔</span><span style="font-size:9px;color:#9E6B7A">Blusa nude</span></div>
+        <div onclick="selPrenda('top','👕','#F5EAEA',this)" style="flex-shrink:0;width:70px;height:70px;border-radius:12px;background:#F5EAEA;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer"><span style="font-size:26px">👕</span><span style="font-size:9px;color:#9E6B7A">Camiseta</span></div>
+        <div onclick="selPrenda('top','🧥','#F9EEF0',this)" style="flex-shrink:0;width:70px;height:70px;border-radius:12px;background:#F9EEF0;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer"><span style="font-size:26px">🧥</span><span style="font-size:9px;color:#9E6B7A">Blazer camel</span></div>
+      </div></div>
+
+      <div><div class="field-label">👖 Bottoms</div>
+      <div style="display:flex;gap:8px;margin-top:8px;overflow-x:auto;padding-bottom:4px">
+        <div onclick="selPrenda('bot','👖','#EDD8DC',this)" style="flex-shrink:0;width:70px;height:70px;border-radius:12px;background:#EDD8DC;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer"><span style="font-size:26px">👖</span><span style="font-size:9px;color:#9E6B7A">Mom jeans</span></div>
+        <div onclick="selPrenda('bot','👗','#F2D9DE',this)" style="flex-shrink:0;width:70px;height:70px;border-radius:12px;background:#F2D9DE;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer"><span style="font-size:26px">👗</span><span style="font-size:9px;color:#9E6B7A">Falda midi</span></div>
+        <div onclick="selPrenda('bot','🩳','#F5EAEA',this)" style="flex-shrink:0;width:70px;height:70px;border-radius:12px;background:#F5EAEA;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer"><span style="font-size:26px">🩳</span><span style="font-size:9px;color:#9E6B7A">Shorts</span></div>
+      </div></div>
+
+      <div><div class="field-label">👠 Zapatos</div>
+      <div style="display:flex;gap:8px;margin-top:8px;overflow-x:auto;padding-bottom:4px">
+        <div onclick="selPrenda('sho','👟','#F5EAEA',this)" style="flex-shrink:0;width:70px;height:70px;border-radius:12px;background:#F5EAEA;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer"><span style="font-size:26px">👟</span><span style="font-size:9px;color:#9E6B7A">Sneakers</span></div>
+        <div onclick="selPrenda('sho','👠','#F2D9DE',this)" style="flex-shrink:0;width:70px;height:70px;border-radius:12px;background:#F2D9DE;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer"><span style="font-size:26px">👠</span><span style="font-size:9px;color:#9E6B7A">Tacones</span></div>
+        <div onclick="selPrenda('sho','🥿','#EDD8DC',this)" style="flex-shrink:0;width:70px;height:70px;border-radius:12px;background:#EDD8DC;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer"><span style="font-size:26px">🥿</span><span style="font-size:9px;color:#9E6B7A">Sandalias</span></div>
+      </div></div>
+
+      <div><div class="field-label">👜 Accesorios</div>
+      <div style="display:flex;gap:8px;margin-top:8px;overflow-x:auto;padding-bottom:4px">
+        <div onclick="selPrenda('acc','👜','#F5EAEA',this)" style="flex-shrink:0;width:70px;height:70px;border-radius:12px;background:#F5EAEA;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer"><span style="font-size:26px">👜</span><span style="font-size:9px;color:#9E6B7A">Bolso mini</span></div>
+        <div onclick="selPrenda('acc','💼','#EDD8DC',this)" style="flex-shrink:0;width:70px;height:70px;border-radius:12px;background:#EDD8DC;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer"><span style="font-size:26px">💼</span><span style="font-size:9px;color:#9E6B7A">Maletín</span></div>
+        <div onclick="selPrenda('acc','🧣','#F2D9DE',this)" style="flex-shrink:0;width:70px;height:70px;border-radius:12px;background:#F2D9DE;border:1.5px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer"><span style="font-size:26px">🧣</span><span style="font-size:9px;color:#9E6B7A">Bolso rafia</span></div>
+      </div></div>
+
+    </div>
+    <div class="bottom-cta">
+      <button class="btn-primary" id="btn-guardar-look" style="opacity:0.4;pointer-events:none" onclick="go('s-look-ok');document.getElementById('lk-ok-title').textContent='¡Look guardado!';document.getElementById('lk-ok-sub').textContent='Tu look manual quedó guardado en tu sección de Looks. ✦'">Guardar este look ✦</button>
+    </div>
   </div>
 
   <div class="screen" id="s-look-swipe">
@@ -1168,6 +1267,20 @@ function goLoad(target, steps) {
   },650);
 }
 
+const manualSel = { top: null, bot: null, sho: null, acc: null };
+function selPrenda(cat, emoji, bg, el) {
+  const slotId = cat === 'top' ? 'ml-sel-top' : cat === 'bot' ? 'ml-sel-bot' : cat === 'sho' ? 'ml-sel-sho' : 'ml-sel-acc';
+  const slot = document.getElementById(slotId);
+  slot.textContent = emoji;
+  slot.style.background = bg;
+  slot.style.border = '1.5px solid #C4788A';
+  el.closest('div[style*="overflow-x"]').querySelectorAll('div[onclick]').forEach(d => d.style.border = '1.5px solid transparent');
+  el.style.border = '1.5px solid #C4788A';
+  manualSel[cat] = emoji;
+  const all = Object.values(manualSel).filter(Boolean);
+  const btn = document.getElementById('btn-guardar-look');
+  if (all.length >= 2) { btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'; }
+}
 function lkRender(l) {
   document.getElementById('lk-cnt').textContent=`${lkIdx+1} de ${looks.length}`;
   document.getElementById('lk-badge').textContent=l.badge;
